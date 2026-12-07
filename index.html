@@ -370,7 +370,7 @@ async function requestLiveQuery(){
       let dupNo = null;
       if(dup.ok){
         const hits = (await dup.json()).filter(i => (i.title||"").includes(code));
-        if(hits.length){ watch[code] = {issue:hits[0].number, etag:null, seen:0}; saveWatch(watch); dupNo = hits[0].number; }
+        if(hits.length){ watch[code] = {issue:hits[0].number, etag:null, seen:0, t0:Date.now()}; saveWatch(watch); dupNo = hits[0].number; }
       }
       if(gen !== reqGen || !stepsActive) return;
       if(dupNo){
@@ -383,7 +383,7 @@ async function requestLiveQuery(){
           labels:[GH_LABEL]
         })});
         const iss = await res.json();
-        watch[code] = {issue:iss.number, etag:null, seen:0}; saveWatch(watch);
+        watch[code] = {issue:iss.number, etag:null, seen:0, t0:Date.now()}; saveWatch(watch);
         note = "请求 #"+iss.number+" 已发送";
         setReqStatus("已提交实时查询请求（#"+iss.number+"），预计 1–2 分钟内自动回写并展示结果", true);
       }
@@ -427,13 +427,32 @@ async function pollWatch(){
         setStep(3, "done", "平台查询完成");
         setStep(4, "active", "正在渲染结果");
         ingestLive(found);
-        delete watch[code]; saveWatch(watch);
+        delete watch[code];
         setStep(4, "done", "结果已展示");
-        setTimeout(hideSteps, 8000);
+        if(!Object.keys(watch).length){ hideSteps(); } else { saveWatch(watch); setTimeout(hideSteps, 8000); }
         setReqStatus("追溯码 "+code+" 的实时查询结果已回写并展示", true);
         if(!current || current.code === code){ $("code").value = code; query(); }
       } else {
-        saveWatch(watch);
+        // 未取到结果时：定期探测 Issue 状态；Issue 已关闭或请求超时则清除残留记录，避免步骤3无限转圈
+        w.probe = (w.probe || 0) + 1;
+        if(w.t0 && Date.now() - w.t0 > 30*60*1000){
+          delete watch[code]; saveWatch(watch);
+          setReqStatus("追溯码 "+code+" 的请求已超过 30 分钟未返回，已移出队列，请重新提交");
+          if(!Object.keys(watch).length) hideSteps();
+        } else if(w.probe % 6 === 1){
+          try {
+            const ir = await ghApi("/repos/"+GH_REPO+"/issues/"+w.issue);
+            const iss = await ir.json();
+            if(iss && iss.state === "closed"){
+              delete watch[code]; saveWatch(watch);
+              setReqStatus("请求 #"+w.issue+" 已结束（结果已处理或请求已关闭）", true);
+              if(!Object.keys(watch).length) hideSteps();
+            }
+          } catch(e){ /* 探测失败下轮重试 */ }
+          if(Object.keys(watch).length) saveWatch(watch);
+        } else {
+          saveWatch(watch);
+        }
       }
     } catch(e){ /* 网络异常下轮重试 */ }
   }
@@ -441,7 +460,7 @@ async function pollWatch(){
 
 $("btnRequest").onclick = requestLiveQuery;
 // 页面加载时强制全量重扫：清掉旧 etag 与已读游标，避免中断/刷新后漏收已回写的结果
-{ const wInit = loadWatch(); for (const k of Object.keys(wInit)) { wInit[k].etag = null; wInit[k].seen = 0; } saveWatch(wInit); }
+{ const wInit = loadWatch(); for (const k of Object.keys(wInit)) { wInit[k].etag = null; wInit[k].seen = 0; wInit[k].t0 = wInit[k].t0 || Date.now(); } saveWatch(wInit); }
 if(Object.keys(loadWatch()).length) pollWatch();
 setInterval(pollWatch, 1000);
 </script>
