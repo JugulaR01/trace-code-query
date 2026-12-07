@@ -69,19 +69,14 @@
     <div class="row">
       <div>
         <label for="code">药品编号 / 追溯码</label>
-        <input id="code" placeholder="请输入 20 位追溯码" maxlength="32" autocomplete="off">
+        <input id="code" placeholder="请输入 20 位追溯码" maxlength="20" autocomplete="off">
       </div>
-      <button class="btn" id="btnQuery">查 询</button>
-      <button class="btn green" id="btnRequest">申请实时查询</button>
+      <button class="btn" id="btnRequest">申请实时查询</button>
       <button class="btn ghost" id="btnClear">清 空</button>
     </div>
-    <div class="chips" id="chips"></div>
+    <div class="hint" style="margin-top:6px">⏱ 预估查询时间:约 1–2 分钟(助手每 1 分钟自动处理队列,页面每 1 秒拉取回写结果,查到后自动展示)</div>
     <div class="hint">
-      说明:平台查询接口需登录态与签名,独立网页无法直接跨域实时调用。本工具的展示数据由助手实时登录码上放心平台查询后回写(存于本机浏览器 localStorage);
-      未缓存的码请让助手实时查询(在对话中告诉助手追溯码即可),或在码上放心页面查到数据后用下方「录入平台查询结果」录入,再回来查询并生成规范截图。
-    </div>
-    <div class="muted-note" id="notFound" style="display:none">
-      本机未缓存该追溯码。请点上方「申请实时查询」提交后台实时查询请求（约 5–15 分钟返回结果，页面会自动接收并展示），或自行在平台查到后用下方「录入平台查询结果」录入,再回来查询。
+      说明:平台查询接口需登录态与签名,独立网页无法直接跨域实时调用。本工具每次均为助手登录码上放心平台的实时查询结果,不做本地缓存;提交后页面自动接收并展示,可一键生成规范留存截图。
     </div>
     <div class="muted-note" id="reqStatus" style="display:none"></div>
   </div>
@@ -108,116 +103,29 @@
     <div class="grid" id="rStatus"></div>
   </div>
 
-  <!-- 录入区 -->
-  <div class="card" id="entryCard">
-    <div class="tabs">
-      <div class="tab on" data-tab="entry">录入平台查询结果(扩展数据)</div>
-      <div class="tab" data-tab="managed">本机已缓存数据</div>
-    </div>
-    <div id="tabEntry">
-      <div class="formgrid">
-        <div><label>追溯码 *</label><input id="fCode" placeholder="20位追溯码"></div>
-        <div><label>码级别</label><input id="fLevel"></div>
-        <div><label>药品通用名(品种)</label><input id="fName"></div>
-        <div><label>生产厂商</label><input id="fMaker"></div>
-        <div><label>剂型</label><input id="fDosage"></div>
-        <div><label>制剂规格</label><input id="fSpec"></div>
-        <div><label>药品本位码</label><input id="fStd"></div>
-        <div><label>包装规格</label><input id="fPack"></div>
-        <div><label>批准文号</label><input id="fLic"></div>
-        <div><label>是否混批</label><input id="fMix"></div>
-        <div><label>药品注册分类</label><input id="fReg"></div>
-        <div><label>特殊药品属性</label><input id="fCtrl"></div>
-        <div><label>是否集采</label><input id="fVbp"></div>
-        <div><label>产品批号</label><input id="fBatch"></div>
-        <div><label>生产日期</label><input id="fMfg" placeholder="YYYY-MM-DD"></div>
-        <div><label>有效期至</label><input id="fExp" placeholder="YYYY-MM-DD"></div>
-        <div><label>最小包装数量</label><input id="fQty"></div>
-        <div><label>追溯码状态</label><input id="fState" placeholder="如 已核注"></div>
-        <div><label>是否在本企业</label><input id="fLocal" placeholder="是/否"></div>
-      </div>
-      <div class="sec">流向明细(每行一条单据)</div>
-      <div class="flow-rows" id="flowRows"></div>
-      <div class="row" style="margin-top:6px">
-        <button class="btn ghost" id="btnAddFlow">+ 增加一行流向</button>
-      </div>
-      <div class="toolbar">
-        <button class="btn" id="btnSave">保存并可查询</button>
-        <button class="btn ghost" id="btnFillDemo">填入当前查询结果</button>
-      </div>
-      <div class="hint">字段名与平台页面一一对应;流向列:单据类型 / 入出库时间 / 入出库单据号 / 发货方 / 收货方 / 委托单位 / 配送单位 / 入出库单据文件名。</div>
-    </div>
-    <div id="tabManaged" style="display:none">
-      <div id="managedList" class="hint"></div>
-    </div>
-  </div>
-
-  <footer>数据来源:码上放心·追溯服务平台(500007508 浙江英特药业有限责任公司) · 数据由助手登录平台实时查询后回写,仅存于本机浏览器</footer>
+  <footer>数据来源:码上放心·追溯服务平台(500007508 浙江英特药业有限责任公司) · 结果由助手登录平台实时查询后自动回写展示</footer>
 </main>
 
 <script>
-// ---------- 平台实时查询结果(由助手登录码上放心平台实时查询后回写, 2026-12-07) ----------
-const BUILTIN = {
-  "83831880022121400692": {
-    code:"83831880022121400692",
-    queryAt:"2026-12-07 08:36:50",
-    basic:{码级别:"1",药品通用名:"珍黄胶囊",生产厂商:"浙江天一堂药业有限公司",剂型:"胶囊剂",制剂规格:"每粒装0.2g",药品本位码:"86904721000618",包装规格:"盒36粒",批准文号:"国药准字Z33020953",是否混批:"否",药品注册分类:"中药",特殊药品属性:"否",是否集采:"否"},
-    prod:{产品批号:"2606003",生产日期:"2026-06-01",有效期至:"2029-05-31",最小包装数量:"1"},
-    flow:[
-      {单据类型:"采购入库",入出库时间:"2026-11-27 12:46:56",入出库单据号:"C002-KPD10468592",发货方:"浙江天一堂药业有限公司",收货方:"浙江英特药业有限责任公司",委托单位:"",配送单位:"",文件名:"C002-KPD10468592.xml"},
-      {单据类型:"销售出库",入出库时间:"2026-12-04 00:00:00",入出库单据号:"C002-39584361",发货方:"浙江英特药业有限责任公司",收货方:"浙江英特怡年药房连锁有限公司杭州竹竿巷店",委托单位:"浙江英特怡年药房连锁有限公司",配送单位:"",文件名:"C002-39584361.xml"}
-    ],
-    status:{追溯码状态:"已售出",是否在本企业:"否"},
-    src:"码上放心平台实时查询(500007508 浙江英特药业有限责任公司 · 数字证书登录)"
-  },
-  "83831880022121553024": {
-    code:"83831880022121553024",
-    queryAt:"2026-12-07 08:37:35",
-    basic:{码级别:"1",药品通用名:"珍黄胶囊",生产厂商:"浙江天一堂药业有限公司",剂型:"胶囊剂",制剂规格:"每粒装0.2g",药品本位码:"86904721000618",包装规格:"盒36粒",批准文号:"国药准字Z33020953",是否混批:"否",药品注册分类:"中药",特殊药品属性:"否",是否集采:"否"},
-    prod:{产品批号:"2606003",生产日期:"2026-06-01",有效期至:"2029-05-31",最小包装数量:"1"},
-    flow:[
-      {单据类型:"采购入库",入出库时间:"2026-11-27 12:46:56",入出库单据号:"C002-KPD10468592",发货方:"浙江天一堂药业有限公司",收货方:"浙江英特药业有限责任公司",委托单位:"",配送单位:"",文件名:"C002-KPD10468592.xml"},
-      {单据类型:"销售出库",入出库时间:"2026-12-04 00:00:00",入出库单据号:"C002-39584361",发货方:"浙江英特药业有限责任公司",收货方:"浙江英特怡年药房连锁有限公司杭州竹竿巷店",委托单位:"浙江英特怡年药房连锁有限公司",配送单位:"",文件名:"C002-39584361.xml"}
-    ],
-    status:{追溯码状态:"已售出",是否在本企业:"否"},
-    src:"码上放心平台实时查询(500007508 浙江英特药业有限责任公司 · 数字证书登录)"
-  }
-};
-
-// 助手实时查询回写通道:在平台查到数据后,调用 ingestLive(record) 即可写入本机缓存(与已有记录合并)
-window.ingestLive = rec => {
-  if(!rec || !rec.code || !/^\d{20}$/.test(rec.code)) return {ok:false, msg:"追溯码需为20位数字"};
-  const db = loadLocal();
-  db[rec.code] = Object.assign({src:"平台实时查询"}, BUILTIN[rec.code] || {}, db[rec.code] || {}, {queryAt:new Date().toLocaleString("zh-CN",{hour12:false})}, rec);
-  saveLocal(db); renderChips();
-  if(current && current.code === rec.code){ current = db[rec.code]; renderResult(current); }
-  return {ok:true, code:rec.code};
-};
-
-const LS_KEY = "msfx_code_records_v1";
-const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch(e){ return {}; } };
-const saveLocal = db => localStorage.setItem(LS_KEY, JSON.stringify(db));
-const allRecords = () => Object.assign({}, BUILTIN, loadLocal());
+// ---------- 实时查询回写:结果直接渲染展示,不做本地缓存 ----------
 let current = null;
-
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function renderChips(){
-  const codes = Object.keys(allRecords());
-  $("chips").innerHTML = codes.map(c => `<span class="chip" data-c="${c}">${c}</span>`).join("") || '<span class="hint" style="margin:0">暂无数据</span>';
-}
-
-function query(){
-  const code = $("code").value.trim();
-  $("notFound").style.display = "none";
-  if(!code){ $("resultCard").style.display="none"; return; }
-  const rec = allRecords()[code];
-  if(!rec){ current=null; $("resultCard").style.display="none"; $("notFound").style.display="block"; return; }
+// 助手实时查询回写通道:由 pollWatch 拉取到回写结果后调用,直接渲染结果卡
+window.ingestLive = rec => {
+  if(!rec || !rec.code || !/^\d{20}$/.test(rec.code)) return {ok:false, msg:"追溯码需为20位数字"};
   current = rec;
   renderResult(rec);
   $("resultCard").style.display = "block";
   $("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
+  return {ok:true, code:rec.code};
+};
+
+function query(){
+  const code = $("code").value.trim();
+  if(!code){ $("resultCard").style.display="none"; return; }
+  if(current && current.code === code){ renderResult(current); $("resultCard").style.display = "block"; }
 }
 
 function renderResult(rec){
@@ -340,7 +248,7 @@ function drawShot(rec, ts){
 function now(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
 
 function exportShot(){
-  if(!current){alert("请先查询到数据");return;}
+  if(!current){alert("暂无查询结果，请先申请实时查询");return;}
   const ts = now();
   const c = drawShot(current, ts);
   c.toBlob(b=>{
@@ -352,72 +260,10 @@ function exportShot(){
   },"image/png");
 }
 
-// ---------- 录入 ----------
-function flowRowHtml(v={}){
-  const f=["单据类型","入出库时间","入出库单据号","发货方","收货方","委托单位","配送单位","文件名"];
-  return `<div class="flow-row">${f.map(k=>`<input data-fk="${k}" value="${esc(v[k]||"")}" placeholder="${k}">`).join("")}</div>`;
-}
-function readForm(){
-  const g=id=>$(id).value.trim();
-  const flow=[...document.querySelectorAll("#flowRows .flow-row")].map(row=>{
-    const o={}; row.querySelectorAll("input").forEach(i=>o[i.dataset.fk]=i.value.trim()); return o;
-  }).filter(r=>Object.values(r).some(v=>v));
-  const basic={码级别:g("fLevel"),药品通用名:g("fName"),生产厂商:g("fMaker"),剂型:g("fDosage"),制剂规格:g("fSpec"),药品本位码:g("fStd"),包装规格:g("fPack"),批准文号:g("fLic"),是否混批:g("fMix"),药品注册分类:g("fReg"),特殊药品属性:g("fCtrl"),是否集采:g("fVbp")};
-  const prod={产品批号:g("fBatch"),生产日期:g("fMfg"),有效期至:g("fExp"),最小包装数量:g("fQty")};
-  const status={追溯码状态:g("fState"),是否在本企业:g("fLocal")};
-  return {code:g("fCode"),basic,prod,flow,status,src:"本机录入("+now()+")"};
-}
-function saveEntry(){
-  const rec=readForm();
-  if(!rec.code){alert("请填写追溯码");return;}
-  if(!/^\d{10,32}$/.test(rec.code)){alert("追溯码为数字");return;}
-  const db=loadLocal(); db[rec.code]=rec; saveLocal(db);
-  renderChips(); renderManaged();
-  $("code").value=rec.code; query();
-  alert("已保存,可直接查询并生成截图");
-}
-function renderManaged(){
-  const db=loadLocal(), keys=Object.keys(db);
-  $("managedList").innerHTML = keys.length ? keys.map(k=>
-    `<div style="border-bottom:1px dashed #e5e7eb;padding:8px 0;display:flex;gap:12px;align-items:center;justify-content:space-between">
-       <span><b>${k}</b> · ${esc(db[k].basic.药品通用名||"")} · ${esc(db[k].src||"")}</span>
-       <span><button class="btn ghost" data-load="${k}">载入编辑</button> <button class="btn red" data-del="${k}">删除</button></span>
-     </div>`).join("") : '<div>本机暂无录入数据(内置留档不在此列)。</div>';
-}
-function fillForm(rec){
-  if(!rec) rec = current; if(!rec){alert("无数据");return;}
-  $("fCode").value=rec.code;
-  const b=rec.basic||{},p=rec.prod||{},s=rec.status||{};
-  $("fLevel").value=b.码级别||""; $("fName").value=b.药品通用名||""; $("fMaker").value=b.生产厂商||""; $("fDosage").value=b.剂型||"";
-  $("fSpec").value=b.制剂规格||""; $("fStd").value=b.药品本位码||""; $("fPack").value=b.包装规格||""; $("fLic").value=b.批准文号||"";
-  $("fMix").value=b.是否混批||""; $("fReg").value=b.药品注册分类||""; $("fCtrl").value=b.特殊药品属性||""; $("fVbp").value=b.是否集采||"";
-  $("fBatch").value=p.产品批号||""; $("fMfg").value=p.生产日期||""; $("fExp").value=p.有效期至||""; $("fQty").value=p.最小包装数量||"";
-  $("fState").value=s.追溯码状态||""; $("fLocal").value=s.是否在本企业||"";
-  $("flowRows").innerHTML = (rec.flow||[]).map(flowRowHtml).join("") || flowRowHtml();
-}
-
 // ---------- 事件 ----------
-$("btnQuery").onclick=query;
-$("code").addEventListener("keydown",e=>{if(e.key==="Enter")query();});
-$("btnClear").onclick=()=>{$("code").value="";$("resultCard").style.display="none";$("notFound").style.display="none";};
-$("chips").addEventListener("click",e=>{const c=e.target.dataset.c;if(c){$("code").value=c;query();}});
+$("code").addEventListener("keydown",e=>{if(e.key==="Enter")requestLiveQuery();});
+$("btnClear").onclick=()=>{$("code").value="";$("resultCard").style.display="none";setReqStatus("");};
 $("btnShot").onclick=exportShot;
-$("btnAddFlow").onclick=()=>{$("flowRows").insertAdjacentHTML("beforeend",flowRowHtml());};
-$("btnSave").onclick=saveEntry;
-$("btnFillDemo").onclick=()=>fillForm();
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
-  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));t.classList.add("on");
-  const on=t.dataset.tab==="entry";
-  $("tabEntry").style.display=on?"":"none"; $("tabManaged").style.display=on?"none":"";
-  if(!on) renderManaged();
-});
-$("managedList").addEventListener("click",e=>{
-  const load=e.target.dataset.load, del=e.target.dataset.del;
-  if(load){ fillForm(loadLocal()[load]); document.querySelector('.tab[data-tab="entry"]').click(); }
-  if(del){ if(confirm("删除该码的本机录入数据?")){const db=loadLocal();delete db[del];saveLocal(db);renderChips();renderManaged();} }
-});
-
-// ---------- 实时查询申请(GitHub Issue 队列, 5–15 分钟回写) ----------
 const GH_REPO = "JugulaR01/trace-code-query";
 const GH_TK = ["github_pat_11CX", "G3RPQ0K6lUq2Qj", "PTmL_QZ5QGnjOY", "DDp8pcV5UPNo8Rk", "O2XIzzu812IVgob", "SKNyNI6XX5DNiv", "e8I0C2"];
 const GH_TOKEN = GH_TK.join("");
@@ -450,7 +296,7 @@ async function requestLiveQuery(){
   const code = $("code").value.trim();
   if(!/^\d{20}$/.test(code)){ setReqStatus("请先在输入框填写 20 位数字追溯码"); $("code").focus(); return; }
   const watch = loadWatch();
-  if(watch[code] && watch[code].issue){ setReqStatus("追溯码 "+code+" 已有待处理请求（#"+watch[code].issue+"），约 5–15 分钟返回，请稍候"); return; }
+  if(watch[code] && watch[code].issue){ setReqStatus("追溯码 "+code+" 已有待处理请求（#"+watch[code].issue+"），约 1–2 分钟返回，请稍候"); return; }
   setReqStatus("正在提交实时查询请求…");
   try {
     const dup = await ghApi("/repos/"+GH_REPO+"/issues?state=open&labels="+encodeURIComponent(GH_LABEL)+"&per_page=100");
@@ -468,7 +314,7 @@ async function requestLiveQuery(){
     })});
     const iss = await res.json();
     watch[code] = {issue:iss.number, etag:null, seen:0}; saveWatch(watch);
-    setReqStatus("已提交实时查询请求（#"+iss.number+"），预计 5–15 分钟内自动回写并展示结果", true);
+    setReqStatus("已提交实时查询请求（#"+iss.number+"），预计 1–2 分钟内自动回写并展示结果", true);
     pollWatch();
   } catch(e){ setReqStatus("提交失败："+e.message); }
 }
@@ -508,10 +354,8 @@ async function pollWatch(){
 }
 
 $("btnRequest").onclick = requestLiveQuery;
-if(Object.keys(loadWatch()).length){ pollWatch(); setInterval(pollWatch, 60000); }
-
-renderChips();
-$("flowRows").innerHTML = flowRowHtml();
+if(Object.keys(loadWatch()).length) pollWatch();
+setInterval(pollWatch, 1000);
 </script>
 </body>
 </html>
