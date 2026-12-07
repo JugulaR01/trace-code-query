@@ -340,44 +340,60 @@ async function ghApi(path, opts){
   return res;
 }
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let reqGen = 0;
+// 让第 n 步在本步至少停留 15 秒后再进入下一步；期间若用户重新提交/清空则中止
+function holdStep(gen, n, note, startMs){
+  const remain = Math.max(0, 15000 - (Date.now() - startMs));
+  return sleep(remain).then(() => gen === reqGen && stepsActive);
+}
+
 async function requestLiveQuery(){
+  reqGen++; const gen = reqGen;
   const code = $("code").value.trim();
   showSteps(); resetSteps();
   setStep(1, "active", "校验追溯码格式");
   if(!/^\d{20}$/.test(code)){ setStep(1, "err", "需为 20 位数字"); setReqStatus("请先在输入框填写 20 位数字追溯码"); $("code").focus(); return; }
+  const t1 = Date.now();
+  const watch = loadWatch();
+  if(!(await holdStep(gen, 1, "格式校验通过", t1))) return;
   setStep(1, "done", "格式校验通过");
   setStep(2, "active", "提交查询请求");
-  const watch = loadWatch();
-  if(watch[code] && watch[code].issue){
-    setStep(2, "done", "请求已在队列中");
-    setStep(3, "active", "助手登录平台查询");
-    setReqStatus("追溯码 "+code+" 已有待处理请求（#"+watch[code].issue+"），约 1–2 分钟返回，请稍候");
-    return;
-  }
-  setReqStatus("正在提交实时查询请求…");
+  const t2 = Date.now();
   try {
-    const dup = await ghApi("/repos/"+GH_REPO+"/issues?state=open&labels="+encodeURIComponent(GH_LABEL)+"&per_page=100");
-    if(dup.ok){
-      const hits = (await dup.json()).filter(i => (i.title||"").includes(code));
-      if(hits.length){
-        watch[code] = {issue:hits[0].number, etag:null, seen:0}; saveWatch(watch);
-        setStep(2, "done", "该码已有待处理请求 #"+hits[0].number);
-        setStep(3, "active", "助手登录平台查询");
-        setReqStatus("该码已有待处理请求（#"+hits[0].number+"），将自动接收结果"); return;
+    let note;
+    if(watch[code] && watch[code].issue){
+      note = "请求已在队列中";
+      setReqStatus("追溯码 "+code+" 已有待处理请求（#"+watch[code].issue+"），约 1–2 分钟返回，请稍候");
+    } else {
+      setReqStatus("正在提交实时查询请求…");
+      const dup = await ghApi("/repos/"+GH_REPO+"/issues?state=open&labels="+encodeURIComponent(GH_LABEL)+"&per_page=100");
+      let dupNo = null;
+      if(dup.ok){
+        const hits = (await dup.json()).filter(i => (i.title||"").includes(code));
+        if(hits.length){ watch[code] = {issue:hits[0].number, etag:null, seen:0}; saveWatch(watch); dupNo = hits[0].number; }
+      }
+      if(gen !== reqGen || !stepsActive) return;
+      if(dupNo){
+        note = "该码已有待处理请求 #"+dupNo;
+        setReqStatus("该码已有待处理请求（#"+dupNo+"），将自动接收结果");
+      } else {
+        const res = await ghApi("/repos/"+GH_REPO+"/issues", {method:"POST", body:JSON.stringify({
+          title:"[查询请求] "+code,
+          body:"追溯码："+code+"\n提交时间："+new Date().toLocaleString("zh-CN",{hour12:false})+"\n页面：https://jugular01.github.io/trace-code-query/",
+          labels:[GH_LABEL]
+        })});
+        const iss = await res.json();
+        watch[code] = {issue:iss.number, etag:null, seen:0}; saveWatch(watch);
+        note = "请求 #"+iss.number+" 已发送";
+        setReqStatus("已提交实时查询请求（#"+iss.number+"），预计 1–2 分钟内自动回写并展示结果", true);
       }
     }
-    const res = await ghApi("/repos/"+GH_REPO+"/issues", {method:"POST", body:JSON.stringify({
-      title:"[查询请求] "+code,
-      body:"追溯码："+code+"\n提交时间："+new Date().toLocaleString("zh-CN",{hour12:false})+"\n页面：https://jugular01.github.io/trace-code-query/",
-      labels:[GH_LABEL]
-    })});
-    const iss = await res.json();
-    watch[code] = {issue:iss.number, etag:null, seen:0}; saveWatch(watch);
-    setStep(2, "done", "请求 #"+iss.number+" 已发送");
+    if(!(await holdStep(gen, 2, note, t2))) return;
+    setStep(2, "done", note);
     setStep(3, "active", "助手登录平台查询");
-    setReqStatus("已提交实时查询请求（#"+iss.number+"），预计 1–2 分钟内自动回写并展示结果", true);
     pollWatch();
-  } catch(e){ setStep(2, "err", "提交失败"); setReqStatus("提交失败："+e.message); }
+  } catch(e){ if(gen === reqGen){ setStep(2, "err", "提交失败"); setReqStatus("提交失败："+e.message); } }
 }
 
 async function pollWatch(){
