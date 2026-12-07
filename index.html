@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>码上放心·追溯码流向查询工具</title>
+<title>鐮佷笂鏀惧績路杩芥函鐮佹祦鍚戞煡璇㈠伐鍏?/title>
 <style>
   :root{
     --brand:#1a6fd4; --brand-d:#0f5bb5; --ink:#1f2937; --muted:#6b7280;
@@ -54,7 +54,7 @@
   .flow-rows input{width:100%}
   .muted-note{background:#fff8e6;border:1px solid #f3d9a4;color:#7a5b00;font-size:12.5px;border-radius:8px;padding:10px 12px;line-height:1.7}
   footer{text-align:center;color:var(--muted);font-size:12px;margin:26px 0}
-  /* ---------- 查询进度条 ---------- */
+  /* ---------- 鏌ヨ杩涘害鏉?---------- */
   .steps-wrap{display:flex;align-items:center;background:#f8fafd;border:1px solid #e3eaf5;border-radius:10px;padding:18px 22px;margin-top:12px}
   .steps{display:flex;align-items:flex-start;flex:1 1 420px;min-width:0}
   .step{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;flex:1;min-width:72px}
@@ -77,71 +77,69 @@
 </head>
 <body>
 <header>
-  <div class="logo">码上放心 · 追溯码流向查询</div>
-  <div class="sub">平台实时查询结果展示 · 数据由助手登录码上放心平台实时查询回写 · 自动生成规范留存截图</div>
+  <div class="logo">鐮佷笂鏀惧績 路 杩芥函鐮佹祦鍚戞煡璇?/div>
+  <div class="sub">骞冲彴瀹炴椂鏌ヨ缁撴灉灞曠ず 路 鏁版嵁鐢卞姪鎵嬬櫥褰曠爜涓婃斁蹇冨钩鍙板疄鏃舵煡璇㈠洖鍐?路 鑷姩鐢熸垚瑙勮寖鐣欏瓨鎴浘</div>
 </header>
 
 <main>
-  <!-- 查询区 -->
+  <!-- 鏌ヨ鍖?-->
   <div class="card">
     <div class="row">
       <div>
-        <label for="code">药品编号 / 追溯码</label>
-        <input id="code" placeholder="请输入 20 位追溯码" maxlength="20" autocomplete="off">
+        <label for="code">鑽搧缂栧彿 / 杩芥函鐮?/label>
+        <input id="code" placeholder="璇疯緭鍏?20 浣嶈拷婧爜" maxlength="20" autocomplete="off">
       </div>
-      <button class="btn" id="btnRequest">申请实时查询</button>
-      <button class="btn ghost" id="btnClear">清 空</button>
+      <button class="btn" id="btnRequest">鐢宠瀹炴椂鏌ヨ</button>
+      <button class="btn ghost" id="btnClear">娓?绌?/button>
       <div class="steps-wrap" id="stepsWrap" style="align-self:center;flex:1">
         <div class="steps">
-          <div class="step" id="st1"><div class="step-dot">1</div><div class="step-name">数据检查</div><div class="step-note" id="st1n">校验追溯码格式</div></div>
-          <div class="step" id="st2"><div class="step-dot">2</div><div class="step-name">发送给主机</div><div class="step-note" id="st2n">提交查询请求</div></div>
-          <div class="step" id="st3"><div class="step-dot">3</div><div class="step-name">主机查询中</div><div class="step-note" id="st3n">助手登录平台查询</div></div>
-          <div class="step" id="st4"><div class="step-dot">4</div><div class="step-name">反馈结果</div><div class="step-note" id="st4n">自动回写展示</div></div>
+          <div class="step" id="st1"><div class="step-dot">1</div><div class="step-name">鏁版嵁妫€鏌?/div><div class="step-note" id="st1n">鏍￠獙杩芥函鐮佹牸寮?/div></div>
+          <div class="step" id="st2"><div class="step-dot">2</div><div class="step-name">鍙戦€佺粰涓绘満</div><div class="step-note" id="st2n">鎻愪氦鏌ヨ璇锋眰</div></div>
+          <div class="step" id="st3"><div class="step-dot">3</div><div class="step-name">涓绘満鏌ヨ涓?/div><div class="step-note" id="st3n">鍔╂墜鐧诲綍骞冲彴鏌ヨ</div></div>
+          <div class="step" id="st4"><div class="step-dot">4</div><div class="step-name">鍙嶉缁撴灉</div><div class="step-note" id="st4n">鑷姩鍥炲啓灞曠ず</div></div>
         </div>
-        <div class="step-eta" id="stepEta">空闲 · 等待提交查询</div>
+        <div class="step-eta" id="stepEta">绌洪棽 路 绛夊緟鎻愪氦鏌ヨ</div>
       </div>
     </div>
-    <div class="hint" style="margin-top:6px">⏱ 预估查询时间:约 1–2 分钟(助手每 1 分钟自动处理队列,页面每 1 秒拉取回写结果,查到后自动展示)</div>
+    <div class="hint" style="margin-top:6px">鈴?棰勪及鏌ヨ鏃堕棿:绾?1鈥? 鍒嗛挓(鍔╂墜姣?1 鍒嗛挓鑷姩澶勭悊闃熷垪,椤甸潰姣?1 绉掓媺鍙栧洖鍐欑粨鏋?鏌ュ埌鍚庤嚜鍔ㄥ睍绀?</div>
     <div class="hint">
-      说明:平台查询接口需登录态与签名,独立网页无法直接跨域实时调用。本工具每次均为助手登录码上放心平台的实时查询结果,不做本地缓存;提交后页面自动接收并展示,可一键生成规范留存截图。
-    </div>
+      璇存槑:骞冲彴鏌ヨ鎺ュ彛闇€鐧诲綍鎬佷笌绛惧悕,鐙珛缃戦〉鏃犳硶鐩存帴璺ㄥ煙瀹炴椂璋冪敤銆傛湰宸ュ叿姣忔鍧囦负鍔╂墜鐧诲綍鐮佷笂鏀惧績骞冲彴鐨勫疄鏃舵煡璇㈢粨鏋?涓嶅仛鏈湴缂撳瓨;鎻愪氦鍚庨〉闈㈣嚜鍔ㄦ帴鏀跺苟灞曠ず,鍙竴閿敓鎴愯鑼冪暀瀛樻埅鍥俱€?    </div>
     <div class="muted-note" id="reqStatus" style="display:none"></div>
   </div>
 
-  <!-- 结果区 -->
+  <!-- 缁撴灉鍖?-->
   <div class="card" id="resultCard" style="display:none">
     <div class="toolbar" style="margin:0 0 6px">
-      <button class="btn green" id="btnShot">⬇ 生成规范截图(PNG)</button>
-      <span class="hint" style="margin:0">截图包含:查询码行 + 基本信息 + 生产信息 + 完整流向表 + 状态,满足留存规范。</span>
+      <button class="btn green" id="btnShot">猬?鐢熸垚瑙勮寖鎴浘(PNG)</button>
+      <span class="hint" style="margin:0">鎴浘鍖呭惈:鏌ヨ鐮佽 + 鍩烘湰淇℃伅 + 鐢熶骇淇℃伅 + 瀹屾暣娴佸悜琛?+ 鐘舵€?婊¤冻鐣欏瓨瑙勮寖銆?/span>
     </div>
     <div class="fld" style="border-bottom:none;background:#f6f9ff;border:1px solid #d9e6fa;border-radius:8px;padding:10px 12px;margin:10px 0">
-      <span class="k">查询码：</span><span class="v" id="rCode" style="letter-spacing:1px"></span>
+      <span class="k">鏌ヨ鐮侊細</span><span class="v" id="rCode" style="letter-spacing:1px"></span>
     </div>
     <div class="hint" id="rMeta" style="margin:0 0 6px"></div>
-    <div class="sec">药品基本信息</div>
+    <div class="sec">鑽搧鍩烘湰淇℃伅</div>
     <div class="grid" id="rBasic"></div>
-    <div class="sec">药品生产信息</div>
-    <table><thead><tr><th>产品批号</th><th>生产日期</th><th>有效期至</th><th>最小包装数量</th></tr></thead><tbody id="rProd"></tbody></table>
-    <div class="sec">追溯码流向信息</div>
+    <div class="sec">鑽搧鐢熶骇淇℃伅</div>
+    <table><thead><tr><th>浜у搧鎵瑰彿</th><th>鐢熶骇鏃ユ湡</th><th>鏈夋晥鏈熻嚦</th><th>鏈€灏忓寘瑁呮暟閲?/th></tr></thead><tbody id="rProd"></tbody></table>
+    <div class="sec">杩芥函鐮佹祦鍚戜俊鎭?/div>
     <table id="rFlowTable"><thead><tr>
-      <th>单据类型</th><th>入出库时间</th><th>入出库单据号</th><th>发货方</th><th>收货方</th><th>委托单位</th><th>配送单位</th><th>入出库单据文件名</th>
+      <th>鍗曟嵁绫诲瀷</th><th>鍏ュ嚭搴撴椂闂?/th><th>鍏ュ嚭搴撳崟鎹彿</th><th>鍙戣揣鏂?/th><th>鏀惰揣鏂?/th><th>濮旀墭鍗曚綅</th><th>閰嶉€佸崟浣?/th><th>鍏ュ嚭搴撳崟鎹枃浠跺悕</th>
     </tr></thead><tbody id="rFlow"></tbody></table>
-    <div class="sec">追溯码状态</div>
+    <div class="sec">杩芥函鐮佺姸鎬?/div>
     <div class="grid" id="rStatus"></div>
   </div>
 
-  <footer>数据来源:码上放心·追溯服务平台(500007508 浙江英特药业有限责任公司) · 结果由助手登录平台实时查询后自动回写展示</footer>
+  <footer>鏁版嵁鏉ユ簮:鐮佷笂鏀惧績路杩芥函鏈嶅姟骞冲彴(500007508 娴欐睙鑻辩壒鑽笟鏈夐檺璐ｄ换鍏徃) 路 缁撴灉鐢卞姪鎵嬬櫥褰曞钩鍙板疄鏃舵煡璇㈠悗鑷姩鍥炲啓灞曠ず</footer>
 </main>
 
 <script>
-// ---------- 实时查询回写:结果直接渲染展示,不做本地缓存 ----------
+// ---------- 瀹炴椂鏌ヨ鍥炲啓:缁撴灉鐩存帴娓叉煋灞曠ず,涓嶅仛鏈湴缂撳瓨 ----------
 let current = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-// 助手实时查询回写通道:由 pollWatch 拉取到回写结果后调用,直接渲染结果卡
-window.ingestLive = rec => {
-  if(!rec || !rec.code || !/^\d{20}$/.test(rec.code)) return {ok:false, msg:"追溯码需为20位数字"};
+// 鍔╂墜瀹炴椂鏌ヨ鍥炲啓閫氶亾:鐢?pollWatch 鎷夊彇鍒板洖鍐欑粨鏋滃悗璋冪敤,鐩存帴娓叉煋缁撴灉鍗?window.ingestLive = rec => {
+  if(!rec || !rec.code || !/^\d{20}$/.test(rec.code)) return {ok:false, msg:"杩芥函鐮侀渶涓?0浣嶆暟瀛?};
   current = rec;
   renderResult(rec);
   $("resultCard").style.display = "block";
@@ -157,21 +155,21 @@ function query(){
 
 function renderResult(rec){
   $("rCode").textContent = rec.code;
-  $("rMeta").textContent = "查询时间:"+(rec.queryAt||"—")+" · 数据来源:"+esc(rec.src||"码上放心平台实时查询");
+  $("rMeta").textContent = "鏌ヨ鏃堕棿:"+(rec.queryAt||"鈥?)+" 路 鏁版嵁鏉ユ簮:"+esc(rec.src||"鐮佷笂鏀惧績骞冲彴瀹炴椂鏌ヨ");
   $("rBasic").innerHTML = Object.entries(rec.basic).map(([k,v]) =>
-    `<div class="fld"><span class="k">${esc(k)}：</span><span class="v">${esc(v)||"—"}</span></div>`).join("");
+    `<div class="fld"><span class="k">${esc(k)}锛?/span><span class="v">${esc(v)||"鈥?}</span></div>`).join("");
   const p = rec.prod;
-  $("rProd").innerHTML = `<tr><td>${esc(p.产品批号)||"—"}</td><td>${esc(p.生产日期)||"—"}</td><td>${esc(p.有效期至)||"—"}</td><td>${esc(p.最小包装数量)||"—"}</td></tr>`;
-  $("rFlow").innerHTML = (rec.flow||[]).map(r => `<tr><td>${esc(r.单据类型)}</td><td>${esc(r.入出库时间)}</td><td>${esc(r.入出库单据号)}</td><td>${esc(r.发货方)}</td><td>${esc(r.收货方)}</td><td>${esc(r.委托单位)||"—"}</td><td>${esc(r.配送单位)||"—"}</td><td>${esc(r.文件名)}</td></tr>`).join("") || '<tr><td colspan="8">暂无数据</td></tr>';
+  $("rProd").innerHTML = `<tr><td>${esc(p.浜у搧鎵瑰彿)||"鈥?}</td><td>${esc(p.鐢熶骇鏃ユ湡)||"鈥?}</td><td>${esc(p.鏈夋晥鏈熻嚦)||"鈥?}</td><td>${esc(p.鏈€灏忓寘瑁呮暟閲?||"鈥?}</td></tr>`;
+  $("rFlow").innerHTML = (rec.flow||[]).map(r => `<tr><td>${esc(r.鍗曟嵁绫诲瀷)}</td><td>${esc(r.鍏ュ嚭搴撴椂闂?}</td><td>${esc(r.鍏ュ嚭搴撳崟鎹彿)}</td><td>${esc(r.鍙戣揣鏂?}</td><td>${esc(r.鏀惰揣鏂?}</td><td>${esc(r.濮旀墭鍗曚綅)||"鈥?}</td><td>${esc(r.閰嶉€佸崟浣?||"鈥?}</td><td>${esc(r.鏂囦欢鍚?}</td></tr>`).join("") || '<tr><td colspan="8">鏆傛棤鏁版嵁</td></tr>';
   $("rStatus").innerHTML =
-    `<div class="fld"><span class="k">追溯码状态：</span><span class="v"><span class="badge ${/已核注|正常|已售出|已销售/.test(rec.status.追溯码状态||"")?"ok":""}">${esc(rec.status.追溯码状态)||"—"}</span></span></div>
-     <div class="fld"><span class="k">是否在本企业：</span><span class="v"><span class="badge ${rec.status.是否在本企业==="是"?"ok":"no"}">${esc(rec.status.是否在本企业)||"—"}</span></span></div>`;
+    `<div class="fld"><span class="k">杩芥函鐮佺姸鎬侊細</span><span class="v"><span class="badge ${/宸叉牳娉▅姝ｅ父|宸插敭鍑簗宸查攢鍞?.test(rec.status.杩芥函鐮佺姸鎬亅|"")?"ok":""}">${esc(rec.status.杩芥函鐮佺姸鎬?||"鈥?}</span></span></div>
+     <div class="fld"><span class="k">鏄惁鍦ㄦ湰浼佷笟锛?/span><span class="v"><span class="badge ${rec.status.鏄惁鍦ㄦ湰浼佷笟==="鏄??"ok":"no"}">${esc(rec.status.鏄惁鍦ㄦ湰浼佷笟)||"鈥?}</span></span></div>`;
 }
 
-// ---------- 生成规范截图(canvas) ----------
+// ---------- 鐢熸垚瑙勮寖鎴浘(canvas) ----------
 const COLS = [
-  {k:"单据类型",w:96},{k:"入出库时间",w:150},{k:"入出库单据号",w:172},{k:"发货方",w:186},
-  {k:"收货方",w:212},{k:"委托单位",w:176},{k:"配送单位",w:104},{k:"入出库单据文件名",w:178}
+  {k:"鍗曟嵁绫诲瀷",w:96},{k:"鍏ュ嚭搴撴椂闂?,w:150},{k:"鍏ュ嚭搴撳崟鎹彿",w:172},{k:"鍙戣揣鏂?,w:186},
+  {k:"鏀惰揣鏂?,w:212},{k:"濮旀墭鍗曚綅",w:176},{k:"閰嶉€佸崟浣?,w:104},{k:"鍏ュ嚭搴撳崟鎹枃浠跺悕",w:178}
 ];
 function drawShot(rec, ts){
   const DPR = 2, PAD = 30, GAP = 16, CW = COLS.reduce((a,c)=>a+c.w,0), W = Math.max(1240, CW + PAD*2);
@@ -179,66 +177,62 @@ function drawShot(rec, ts){
   const f = (sz=13,w=400)=>`${w} ${sz}px "Microsoft YaHei","PingFang SC",Arial,sans-serif`;
   const meas = document.createElement("canvas").getContext("2d");
   const wrap = (txt,font,maxW)=>{meas.font=font;txt=String(txt??"");const words=txt.split("");const lines=[];let ln="";for(const ch of words){const t=ln+ch;if(meas.measureText(t).width>maxW&&ln){lines.push(ln);ln=ch;}else ln=t;}lines.push(ln);return lines;};
-  // 计算流向表高度
-  const flowRows = (rec.flow||[]).map(r=>({r,lines:COLS.map(col=>wrap(r[col.k],f(),col.w-18))}));
+  // 璁＄畻娴佸悜琛ㄩ珮搴?  const flowRows = (rec.flow||[]).map(r=>({r,lines:COLS.map(col=>wrap(r[col.k],f(),col.w-18))}));
   const flowHead = 1;
   const rowH = rs => Math.max(2, ...rs.map(a=>a.length))*20 + 16;
   let flowTableH = flowHead*34 + flowRows.reduce((a,r)=>a+rowH(r.lines),0);
-  // 基本信息两列
+  // 鍩烘湰淇℃伅涓ゅ垪
   const bKeys = Object.entries(rec.basic);
-  const bLines = []; // 计算高度: 单列,每行 30px
+  const bLines = []; // 璁＄畻楂樺害: 鍗曞垪,姣忚 30px
   const basicH = bKeys.length*30 + 8;
   const prodH = 36 + 34;
-  let H = PAD + 46 + GAP;                    // 标题
-  H += 44 + GAP;                             // 查询码行
-  H += 26 + basicH + GAP;                    // 基本信息
-  H += 26 + prodH + GAP;                     // 生产信息
-  H += 26 + flowTableH + GAP;                // 流向
-  H += 26 + 34 + GAP;                        // 状态
-  H += 20 + PAD;                             // 页脚
+  let H = PAD + 46 + GAP;                    // 鏍囬
+  H += 44 + GAP;                             // 鏌ヨ鐮佽
+  H += 26 + basicH + GAP;                    // 鍩烘湰淇℃伅
+  H += 26 + prodH + GAP;                     // 鐢熶骇淇℃伅
+  H += 26 + flowTableH + GAP;                // 娴佸悜
+  H += 26 + 34 + GAP;                        // 鐘舵€?  H += 20 + PAD;                             // 椤佃剼
   c.width = W*DPR; c.height = H*DPR; c.style.width=W+"px";
   const ctx = c.getContext("2d");
   ctx.scale(DPR, DPR);
-  // ---- 绘制 ----
+  // ---- 缁樺埗 ----
   let y = PAD;
   ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H);
-  // 标题栏
-  ctx.fillStyle="#0f5bb5"; ctx.fillRect(0,0,W,46);
-  ctx.fillStyle="#fff"; ctx.font=f(17,700); ctx.fillText("码上放心 · 追溯码查询结果",PAD,29);
-  ctx.font=f(12,400); ctx.textAlign="right"; ctx.fillText("查询时间:"+ts, W-PAD, 29); ctx.textAlign="left";
+  // 鏍囬鏍?  ctx.fillStyle="#0f5bb5"; ctx.fillRect(0,0,W,46);
+  ctx.fillStyle="#fff"; ctx.font=f(17,700); ctx.fillText("鐮佷笂鏀惧績 路 杩芥函鐮佹煡璇㈢粨鏋?,PAD,29);
+  ctx.font=f(12,400); ctx.textAlign="right"; ctx.fillText("鏌ヨ鏃堕棿:"+ts, W-PAD, 29); ctx.textAlign="left";
   y = 46 + GAP;
-  // 查询码行
+  // 鏌ヨ鐮佽
   ctx.fillStyle="#f2f8ff"; ctx.fillRect(PAD,y,CW,44);
   ctx.strokeStyle="#bcd6f5"; ctx.strokeRect(PAD,y,CW,44);
   ctx.fillStyle="#0f5bb5"; ctx.font=f(15,700);
-  ctx.fillText("查询码："+rec.code, PAD+14, y+28);
+  ctx.fillText("鏌ヨ鐮侊細"+rec.code, PAD+14, y+28);
   ctx.fillStyle="#6b7280"; ctx.font=f(12,400); ctx.textAlign="right";
-  ctx.fillText("来源：出入库单管理 · 追溯码查询", W-PAD-14, y+28); ctx.textAlign="left";
+  ctx.fillText("鏉ユ簮锛氬嚭鍏ュ簱鍗曠鐞?路 杩芥函鐮佹煡璇?, W-PAD-14, y+28); ctx.textAlign="left";
   y += 44 + GAP;
-  // section 标题
+  // section 鏍囬
   const sec = (t)=>{ctx.fillStyle="#1a6fd4";ctx.fillRect(PAD,y+3,4,18);ctx.fillStyle="#111827";ctx.font=f(14,700);ctx.fillText(t,PAD+12,y+18);y+=26;};
-  // 基本信息
-  sec("药品基本信息");
+  // 鍩烘湰淇℃伅
+  sec("鑽搧鍩烘湰淇℃伅");
   ctx.font=f(13);
   bKeys.forEach(([k,v],i)=>{
     const ly = y+i*30+14;
-    ctx.fillStyle="#6b7280"; ctx.fillText(k+"：",PAD,ly);
-    ctx.fillStyle="#111827"; ctx.font=f(13,600); ctx.fillText(String(v||"—"),PAD+120,ly);
+    ctx.fillStyle="#6b7280"; ctx.fillText(k+"锛?,PAD,ly);
+    ctx.fillStyle="#111827"; ctx.font=f(13,600); ctx.fillText(String(v||"鈥?),PAD+120,ly);
     ctx.font=f(13); ctx.strokeStyle="#eef1f5";ctx.beginPath();ctx.moveTo(PAD,y+i*30+22);ctx.lineTo(W-PAD,y+i*30+22);ctx.stroke();
   });
   y += bKeys.length*30 + 8 + GAP;
-  // 生产信息
-  sec("药品生产信息");
-  const pc=[{k:"产品批号",w:180},{k:"生产日期",w:220},{k:"有效期至",w:220},{k:"最小包装数量",w:180}];
+  // 鐢熶骇淇℃伅
+  sec("鑽搧鐢熶骇淇℃伅");
+  const pc=[{k:"浜у搧鎵瑰彿",w:180},{k:"鐢熶骇鏃ユ湡",w:220},{k:"鏈夋晥鏈熻嚦",w:220},{k:"鏈€灏忓寘瑁呮暟閲?,w:180}];
   ctx.fillStyle="#f1f5fb"; ctx.fillRect(PAD,y,CW,34); ctx.strokeStyle="#e5e7eb"; ctx.strokeRect(PAD,y,CW,34);
   {let x=PAD;ctx.font=f(13,700);ctx.fillStyle="#334155";for(const col of pc){ctx.fillText(col.k,x+9,y+22);x+=col.w;}}
   y+=34; ctx.font=f(13); {let x=PAD; ctx.fillStyle="#111827";
-    const vals=[rec.prod.产品批号,rec.prod.生产日期,rec.prod.有效期至,rec.prod.最小包装数量];
-    for(let i=0;i<pc.length;i++){ctx.fillText(String(vals[i]||"—"),x+9,y+22);x+=pc[i].w;}}
+    const vals=[rec.prod.浜у搧鎵瑰彿,rec.prod.鐢熶骇鏃ユ湡,rec.prod.鏈夋晥鏈熻嚦,rec.prod.鏈€灏忓寘瑁呮暟閲廬;
+    for(let i=0;i<pc.length;i++){ctx.fillText(String(vals[i]||"鈥?),x+9,y+22);x+=pc[i].w;}}
   ctx.strokeStyle="#e5e7eb"; ctx.strokeRect(PAD,y-34,CW,34);
   y += 36 + GAP;
-  // 流向表
-  sec("追溯码流向信息");
+  // 娴佸悜琛?  sec("杩芥函鐮佹祦鍚戜俊鎭?);
   {const x0=PAD;ctx.fillStyle="#f1f5fb";ctx.fillRect(x0,y,CW,34);
    let x=x0;ctx.font=f(12.5,700);ctx.fillStyle="#334155";
    for(const col of COLS){ctx.fillText(col.k,x+9,y+22);x+=col.w;}
@@ -258,36 +252,35 @@ function drawShot(rec, ts){
     y+=rh;
   });
   y += GAP;
-  // 状态
-  sec("追溯码状态");
+  // 鐘舵€?  sec("杩芥函鐮佺姸鎬?);
   ctx.font=f(13);
-  ctx.fillStyle="#6b7280"; ctx.fillText("追溯码状态：",PAD,y+16);
-  ctx.fillStyle="#111827"; ctx.font=f(13,700); ctx.fillText(String(rec.status.追溯码状态||"—"),PAD+96,y+16);
-  ctx.fillStyle="#6b7280"; ctx.font=f(13); ctx.fillText("追溯码是否在本企业：",PAD+300,y+16);
-  ctx.fillStyle="#111827"; ctx.font=f(13,700); ctx.fillText(String(rec.status.是否在本企业||"—"),PAD+452,y+16);
+  ctx.fillStyle="#6b7280"; ctx.fillText("杩芥函鐮佺姸鎬侊細",PAD,y+16);
+  ctx.fillStyle="#111827"; ctx.font=f(13,700); ctx.fillText(String(rec.status.杩芥函鐮佺姸鎬亅|"鈥?),PAD+96,y+16);
+  ctx.fillStyle="#6b7280"; ctx.font=f(13); ctx.fillText("杩芥函鐮佹槸鍚﹀湪鏈紒涓氾細",PAD+300,y+16);
+  ctx.fillStyle="#111827"; ctx.font=f(13,700); ctx.fillText(String(rec.status.鏄惁鍦ㄦ湰浼佷笟||"鈥?),PAD+452,y+16);
   y += 34 + GAP;
-  // 页脚
+  // 椤佃剼
   ctx.fillStyle="#9ca3af"; ctx.font=f(11.5,400);
-  ctx.fillText("数据来源：码上放心·追溯服务平台（500007508 浙江英特药业有限责任公司） · 截图满足留存规范：查询码行 + 完整流向表同框",PAD,y+10);
+  ctx.fillText("鏁版嵁鏉ユ簮锛氱爜涓婃斁蹇兟疯拷婧湇鍔″钩鍙帮紙500007508 娴欐睙鑻辩壒鑽笟鏈夐檺璐ｄ换鍏徃锛?路 鎴浘婊¤冻鐣欏瓨瑙勮寖锛氭煡璇㈢爜琛?+ 瀹屾暣娴佸悜琛ㄥ悓妗?,PAD,y+10);
   return c;
 }
 
 function now(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
 
 function exportShot(){
-  if(!current){alert("暂无查询结果，请先申请实时查询");return;}
+  if(!current){alert("鏆傛棤鏌ヨ缁撴灉锛岃鍏堢敵璇峰疄鏃舵煡璇?);return;}
   const ts = now();
   const c = drawShot(current, ts);
   c.toBlob(b=>{
     const a=document.createElement("a");
     a.href=URL.createObjectURL(b);
-    a.download=`追溯码查询结果_${current.code}.png`;
+    a.download=`杩芥函鐮佹煡璇㈢粨鏋淿${current.code}.png`;
     a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   },"image/png");
 }
 
-// ---------- 事件 ----------
+// ---------- 浜嬩欢 ----------
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")requestLiveQuery();});
 $("btnClear").onclick=()=>{$("code").value="";$("resultCard").style.display="none";resetSteps();setReqStatus("");};
 $("btnShot").onclick=exportShot;
@@ -308,7 +301,7 @@ function setReqStatus(msg, ok){
   el.textContent = msg || "";
 }
 
-// ---------- 查询进度条 ----------
+// ---------- 鏌ヨ杩涘害鏉?----------
 let stepsActive = false;
 function showSteps(){ stepsActive = true; }
 function hideSteps(){ stepsActive = false; resetSteps(); }
@@ -318,32 +311,31 @@ function setStep(n, state, note){
   if(state) el.classList.add(state);
   if(state === "active" || state === "done") el.classList.add("lit");
   const dot = el.querySelector(".step-dot");
-  dot.textContent = state === "done" ? "✓" : state === "err" ? "!" : String(n);
+  dot.textContent = state === "done" ? "鉁? : state === "err" ? "!" : String(n);
   if(note) $("st" + n + "n").textContent = note;
 }
 function resetSteps(){
   for(let i = 1; i <= 4; i++){
-    $("st" + i + "n").textContent = ["校验追溯码格式", "提交查询请求", "助手登录平台查询", "自动回写展示"][i - 1];
+    $("st" + i + "n").textContent = ["鏍￠獙杩芥函鐮佹牸寮?, "鎻愪氦鏌ヨ璇锋眰", "鍔╂墜鐧诲綍骞冲彴鏌ヨ", "鑷姩鍥炲啓灞曠ず"][i - 1];
     setStep(i, null);
   }
-  $("stepEta").textContent = stepsActive ? "预计 1–2 分钟" : "空闲 · 等待提交查询";
+  $("stepEta").textContent = stepsActive ? "棰勮 1鈥? 鍒嗛挓" : "绌洪棽 路 绛夊緟鎻愪氦鏌ヨ";
 }
 
 async function ghApi(path, opts){
   const res = await fetch("https://api.github.com" + path, Object.assign({headers:{
     Authorization:"Bearer " + GH_TOKEN, Accept:"application/vnd.github+json"
   }}, opts||{}));
-  if(res.status===401) throw new Error("访问令牌无效，请联系维护者");
-  if(res.status===403) throw new Error("访问受限（配额或权限不足），请稍后再试");
-  if(res.status===404) throw new Error("仓库或资源不存在");
-  if(!res.ok && res.status!==304) throw new Error("GitHub 返回 "+res.status);
+  if(res.status===401) throw new Error("璁块棶浠ょ墝鏃犳晥锛岃鑱旂郴缁存姢鑰?);
+  if(res.status===403) throw new Error("璁块棶鍙楅檺锛堥厤棰濇垨鏉冮檺涓嶈冻锛夛紝璇风◢鍚庡啀璇?);
+  if(res.status===404) throw new Error("浠撳簱鎴栬祫婧愪笉瀛樺湪");
+  if(!res.ok && res.status!==304) throw new Error("GitHub 杩斿洖 "+res.status);
   return res;
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let reqGen = 0;
-// 让第 n 步在本步至少停留 15 秒后再进入下一步；期间若用户重新提交/清空则中止
-function holdStep(gen, n, note, startMs){
+// 璁╃ n 姝ュ湪鏈鑷冲皯鍋滅暀 15 绉掑悗鍐嶈繘鍏ヤ笅涓€姝ワ紱鏈熼棿鑻ョ敤鎴烽噸鏂版彁浜?娓呯┖鍒欎腑姝?function holdStep(gen, n, note, startMs){
   const remain = Math.max(0, 15000 - (Date.now() - startMs));
   return sleep(remain).then(() => gen === reqGen && stepsActive);
 }
@@ -352,21 +344,21 @@ async function requestLiveQuery(){
   reqGen++; const gen = reqGen;
   const code = $("code").value.trim();
   showSteps(); resetSteps();
-  setStep(1, "active", "校验追溯码格式");
-  if(!/^\d{20}$/.test(code)){ setStep(1, "err", "需为 20 位数字"); setReqStatus("请先在输入框填写 20 位数字追溯码"); $("code").focus(); return; }
+  setStep(1, "active", "鏍￠獙杩芥函鐮佹牸寮?);
+  if(!/^\d{20}$/.test(code)){ setStep(1, "err", "闇€涓?20 浣嶆暟瀛?); setReqStatus("璇峰厛鍦ㄨ緭鍏ユ濉啓 20 浣嶆暟瀛楄拷婧爜"); $("code").focus(); return; }
   const t1 = Date.now();
   const watch = loadWatch();
-  if(!(await holdStep(gen, 1, "格式校验通过", t1))) return;
-  setStep(1, "done", "格式校验通过");
-  setStep(2, "active", "提交查询请求");
+  if(!(await holdStep(gen, 1, "鏍煎紡鏍￠獙閫氳繃", t1))) return;
+  setStep(1, "done", "鏍煎紡鏍￠獙閫氳繃");
+  setStep(2, "active", "鎻愪氦鏌ヨ璇锋眰");
   const t2 = Date.now();
   try {
     let note;
     if(watch[code] && watch[code].issue){
-      note = "请求已在队列中";
-      setReqStatus("追溯码 "+code+" 已有待处理请求（#"+watch[code].issue+"），约 1–2 分钟返回，请稍候");
+      note = "璇锋眰宸插湪闃熷垪涓?;
+      setReqStatus("杩芥函鐮?"+code+" 宸叉湁寰呭鐞嗚姹傦紙#"+watch[code].issue+"锛夛紝绾?1鈥? 鍒嗛挓杩斿洖锛岃绋嶅€?);
     } else {
-      setReqStatus("正在提交实时查询请求…");
+      setReqStatus("姝ｅ湪鎻愪氦瀹炴椂鏌ヨ璇锋眰鈥?);
       const dup = await ghApi("/repos/"+GH_REPO+"/issues?state=open&labels="+encodeURIComponent(GH_LABEL)+"&per_page=100");
       let dupNo = null;
       if(dup.ok){
@@ -375,25 +367,25 @@ async function requestLiveQuery(){
       }
       if(gen !== reqGen || !stepsActive) return;
       if(dupNo){
-        note = "该码已有待处理请求 #"+dupNo;
-        setReqStatus("该码已有待处理请求（#"+dupNo+"），将自动接收结果");
+        note = "璇ョ爜宸叉湁寰呭鐞嗚姹?#"+dupNo;
+        setReqStatus("璇ョ爜宸叉湁寰呭鐞嗚姹傦紙#"+dupNo+"锛夛紝灏嗚嚜鍔ㄦ帴鏀剁粨鏋?);
       } else {
         const res = await ghApi("/repos/"+GH_REPO+"/issues", {method:"POST", body:JSON.stringify({
-          title:"[查询请求] "+code,
-          body:"追溯码："+code+"\n提交时间："+new Date().toLocaleString("zh-CN",{hour12:false})+"\n页面：https://jugular01.github.io/trace-code-query/",
+          title:"[鏌ヨ璇锋眰] "+code,
+          body:"杩芥函鐮侊細"+code+"\n鎻愪氦鏃堕棿锛?+new Date().toLocaleString("zh-CN",{hour12:false})+"\n椤甸潰锛歨ttps://jugular01.github.io/trace-code-query/",
           labels:[GH_LABEL]
         })});
         const iss = await res.json();
         watch[code] = {issue:iss.number, etag:null, seen:0}; saveWatch(watch);
-        note = "请求 #"+iss.number+" 已发送";
-        setReqStatus("已提交实时查询请求（#"+iss.number+"），预计 1–2 分钟内自动回写并展示结果", true);
+        note = "璇锋眰 #"+iss.number+" 宸插彂閫?;
+        setReqStatus("宸叉彁浜ゅ疄鏃舵煡璇㈣姹傦紙#"+iss.number+"锛夛紝棰勮 1鈥? 鍒嗛挓鍐呰嚜鍔ㄥ洖鍐欏苟灞曠ず缁撴灉", true);
       }
     }
     if(!(await holdStep(gen, 2, note, t2))) return;
     setStep(2, "done", note);
-    setStep(3, "active", "助手登录平台查询");
+    setStep(3, "active", "鍔╂墜鐧诲綍骞冲彴鏌ヨ");
     pollWatch();
-  } catch(e){ if(gen === reqGen){ setStep(2, "err", "提交失败"); setReqStatus("提交失败："+e.message); } }
+  } catch(e){ if(gen === reqGen){ setStep(2, "err", "鎻愪氦澶辫触"); setReqStatus("鎻愪氦澶辫触锛?+e.message); } }
 }
 
 async function pollWatch(){
@@ -402,9 +394,9 @@ async function pollWatch(){
   if(!codes.length){ if(!stepsActive) hideSteps(); return; }
   if(!stepsActive){
     showSteps(); resetSteps();
-    setStep(1, "done", "格式校验通过");
-    setStep(2, "done", "请求已发送");
-    setStep(3, "active", "助手登录平台查询");
+    setStep(1, "done", "鏍煎紡鏍￠獙閫氳繃");
+    setStep(2, "done", "璇锋眰宸插彂閫?);
+    setStep(3, "active", "鍔╂墜鐧诲綍骞冲彴鏌ヨ");
   }
   for(const code of codes){
     const w = watch[code];
@@ -413,7 +405,7 @@ async function pollWatch(){
       if(w.etag) headers["If-None-Match"] = w.etag;
       const res = await fetch("https://api.github.com/repos/"+GH_REPO+"/issues/"+w.issue+"/comments", {headers});
       if(res.status===304) continue;
-      if(res.status===401 || res.status===403){ setReqStatus("接收结果受限："+(res.status===401?"令牌无效":"配额/权限不足")+"，页面将继续重试"); continue; }
+      if(res.status===401 || res.status===403){ setReqStatus("鎺ユ敹缁撴灉鍙楅檺锛?+(res.status===401?"浠ょ墝鏃犳晥":"閰嶉/鏉冮檺涓嶈冻")+"锛岄〉闈㈠皢缁х画閲嶈瘯"); continue; }
       if(!res.ok) continue;
       const etag = res.headers.get("ETag");
       const comments = await res.json();
@@ -425,23 +417,24 @@ async function pollWatch(){
       if(etag) w.etag = etag;
       w.seen = comments.length;
       if(found){
-        setStep(3, "done", "平台查询完成");
-        setStep(4, "active", "正在渲染结果");
+        setStep(3, "done", "骞冲彴鏌ヨ瀹屾垚");
+        setStep(4, "active", "姝ｅ湪娓叉煋缁撴灉");
         ingestLive(found);
         delete watch[code]; saveWatch(watch);
-        setStep(4, "done", "结果已展示");
-        $("stepEta").textContent = "已完成";
+        setStep(4, "done", "缁撴灉宸插睍绀?);
+        $("stepEta").textContent = "宸插畬鎴?;
         setTimeout(hideSteps, 8000);
-        setReqStatus("追溯码 "+code+" 的实时查询结果已回写并展示", true);
+        setReqStatus("杩芥函鐮?"+code+" 鐨勫疄鏃舵煡璇㈢粨鏋滃凡鍥炲啓骞跺睍绀?, true);
         if(!current || current.code === code){ $("code").value = code; query(); }
       } else {
         saveWatch(watch);
       }
-    } catch(e){ /* 网络异常下轮重试 */ }
+    } catch(e){ /* 缃戠粶寮傚父涓嬭疆閲嶈瘯 */ }
   }
 }
 
 $("btnRequest").onclick = requestLiveQuery;
+// 椤甸潰鍔犺浇鏃跺己鍒跺叏閲忛噸鎵細娓呮帀鏃?etag 涓庡凡璇绘父鏍囷紝閬垮厤涓柇/鍒锋柊鍚庢紡鏀跺凡鍥炲啓鐨勭粨鏋?{ const wInit = loadWatch(); for (const k of Object.keys(wInit)) { wInit[k].etag = null; wInit[k].seen = 0; } saveWatch(wInit); }
 if(Object.keys(loadWatch()).length) pollWatch();
 setInterval(pollWatch, 1000);
 </script>
