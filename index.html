@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>码上放心·追溯码流向查询工具</title>
+<style>
+  :root{
+    --brand:#1a6fd4; --brand-d:#0f5bb5; --ink:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --bg:#f3f5f8; --card:#ffffff; --ok:#0f9d58; --warn:#d93025;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:linear-gradient(90deg,#0f5bb5,#1a6fd4);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px}
+  header .logo{font-weight:700;font-size:18px;letter-spacing:1px}
+  header .sub{font-size:12px;opacity:.85}
+  main{max-width:1180px;margin:18px auto 60px;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(16,24,40,.06)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+  input,textarea,select{font:inherit;padding:8px 10px;border:1px solid #cbd5e1;border-radius:6px;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(26,111,212,.15)}
+  #code{width:320px;letter-spacing:.5px}
+  button{font:inherit;border:none;border-radius:6px;padding:9px 16px;cursor:pointer}
+  .btn{background:var(--brand);color:#fff}
+  .btn:hover{background:var(--brand-d)}
+  .btn.ghost{background:#eef2f7;color:var(--ink)}
+  .btn.green{background:var(--ok);color:#fff}
+  .btn.red{background:#fdecec;color:var(--warn)}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.7}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .chip{font-size:12px;background:#eaf1fb;color:var(--brand-d);border:1px solid #cfe0f7;padding:4px 10px;border-radius:999px;cursor:pointer}
+  .chip:hover{background:#dbe8fb}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+  .tab{padding:8px 14px;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  .tab.on{color:var(--brand);border-color:var(--brand);font-weight:600}
+  .sec{margin:16px 0 8px;padding-left:10px;border-left:4px solid var(--brand);font-weight:700}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 22px}
+  .fld{font-size:14px;display:flex;gap:8px;align-items:baseline;border-bottom:1px dashed #eef1f5;padding:6px 0}
+  .fld .k{color:var(--muted);white-space:nowrap;min-width:74px}
+  .fld .v{font-weight:600;word-break:break-all}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top;word-break:break-all}
+  th{background:#f1f5fb;color:#334155;white-space:nowrap}
+  tr:nth-child(even) td{background:#fafbfe}
+  .badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px}
+  .badge.ok{background:#e6f4ea;color:var(--ok)}
+  .badge.no{background:#fdecea;color:var(--warn)}
+  .toolbar{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .err{color:var(--warn);font-size:14px}
+  .formgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px}
+  .formgrid .full{grid-column:1/-1}
+  .flow-rows .flow-row{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:8px}
+  .flow-rows input{width:100%}
+  .muted-note{background:#fff8e6;border:1px solid #f3d9a4;color:#7a5b00;font-size:12.5px;border-radius:8px;padding:10px 12px;line-height:1.7}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin:26px 0}
+  @media (max-width:820px){.grid,.formgrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">码上放心 · 追溯码流向查询</div>
+  <div class="sub">平台实时查询结果展示 · 数据由助手登录码上放心平台实时查询回写 · 自动生成规范留存截图</div>
+</header>
+
+<main>
+  <!-- 查询区 -->
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="code">药品编号 / 追溯码</label>
+        <input id="code" placeholder="请输入 20 位追溯码" maxlength="32" autocomplete="off">
+      </div>
+      <button class="btn" id="btnQuery">查 询</button>
+      <button class="btn ghost" id="btnClear">清 空</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="hint">
+      说明:平台查询接口需登录态与签名,独立网页无法直接跨域实时调用。本工具的展示数据由助手实时登录码上放心平台查询后回写(存于本机浏览器 localStorage);
+      未缓存的码请让助手实时查询(在对话中告诉助手追溯码即可),或在码上放心页面查到数据后用下方「录入平台查询结果」录入,再回来查询并生成规范截图。
+    </div>
+    <div class="muted-note" id="notFound" style="display:none">
+      本机未缓存该追溯码。请让助手实时登录码上放心平台查询该码(出入库单管理 → 追溯码查询)并回写数据,或自行在平台查到后用下方「录入平台查询结果」录入,再回来查询。
+    </div>
+  </div>
+
+  <!-- 结果区 -->
+  <div class="card" id="resultCard" style="display:none">
+    <div class="toolbar" style="margin:0 0 6px">
+      <button class="btn green" id="btnShot">⬇ 生成规范截图(PNG)</button>
+      <span class="hint" style="margin:0">截图包含:查询码行 + 基本信息 + 生产信息 + 完整流向表 + 状态,满足留存规范。</span>
+    </div>
+    <div class="fld" style="border-bottom:none;background:#f6f9ff;border:1px solid #d9e6fa;border-radius:8px;padding:10px 12px;margin:10px 0">
+      <span class="k">查询码：</span><span class="v" id="rCode" style="letter-spacing:1px"></span>
+    </div>
+    <div class="hint" id="rMeta" style="margin:0 0 6px"></div>
+    <div class="sec">药品基本信息</div>
+    <div class="grid" id="rBasic"></div>
+    <div class="sec">药品生产信息</div>
+    <table><thead><tr><th>产品批号</th><th>生产日期</th><th>有效期至</th><th>最小包装数量</th></tr></thead><tbody id="rProd"></tbody></table>
+    <div class="sec">追溯码流向信息</div>
+    <table id="rFlowTable"><thead><tr>
+      <th>单据类型</th><th>入出库时间</th><th>入出库单据号</th><th>发货方</th><th>收货方</th><th>委托单位</th><th>配送单位</th><th>入出库单据文件名</th>
+    </tr></thead><tbody id="rFlow"></tbody></table>
+    <div class="sec">追溯码状态</div>
+    <div class="grid" id="rStatus"></div>
+  </div>
+
+  <!-- 录入区 -->
+  <div class="card" id="entryCard">
+    <div class="tabs">
+      <div class="tab on" data-tab="entry">录入平台查询结果(扩展数据)</div>
+      <div class="tab" data-tab="managed">本机已缓存数据</div>
+    </div>
+    <div id="tabEntry">
+      <div class="formgrid">
+        <div><label>追溯码 *</label><input id="fCode" placeholder="20位追溯码"></div>
+        <div><label>码级别</label><input id="fLevel"></div>
+        <div><label>药品通用名(品种)</label><input id="fName"></div>
+        <div><label>生产厂商</label><input id="fMaker"></div>
+        <div><label>剂型</label><input id="fDosage"></div>
+        <div><label>制剂规格</label><input id="fSpec"></div>
+        <div><label>药品本位码</label><input id="fStd"></div>
+        <div><label>包装规格</label><input id="fPack"></div>
+        <div><label>批准文号</label><input id="fLic"></div>
+        <div><label>是否混批</label><input id="fMix"></div>
+        <div><label>药品注册分类</label><input id="fReg"></div>
+        <div><label>特殊药品属性</label><input id="fCtrl"></div>
+        <div><label>是否集采</label><input id="fVbp"></div>
+        <div><label>产品批号</label><input id="fBatch"></div>
+        <div><label>生产日期</label><input id="fMfg" placeholder="YYYY-MM-DD"></div>
+        <div><label>有效期至</label><input id="fExp" placeholder="YYYY-MM-DD"></div>
+        <div><label>最小包装数量</label><input id="fQty"></div>
+        <div><label>追溯码状态</label><input id="fState" placeholder="如 已核注"></div>
+        <div><label>是否在本企业</label><input id="fLocal" placeholder="是/否"></div>
+      </div>
+      <div class="sec">流向明细(每行一条单据)</div>
+      <div class="flow-rows" id="flowRows"></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn ghost" id="btnAddFlow">+ 增加一行流向</button>
+      </div>
+      <div class="toolbar">
+        <button class="btn" id="btnSave">保存并可查询</button>
+        <button class="btn ghost" id="btnFillDemo">填入当前查询结果</button>
+      </div>
+      <div class="hint">字段名与平台页面一一对应;流向列:单据类型 / 入出库时间 / 入出库单据号 / 发货方 / 收货方 / 委托单位 / 配送单位 / 入出库单据文件名。</div>
+    </div>
+    <div id="tabManaged" style="display:none">
+      <div id="managedList" class="hint"></div>
+    </div>
+  </div>
+
+  <footer>数据来源:码上放心·追溯服务平台(500007508 浙江英特药业有限责任公司) · 数据由助手登录平台实时查询后回写,仅存于本机浏览器</footer>
+</main>
+
+<script>
+// ---------- 平台实时查询结果(由助手登录码上放心平台实时查询后回写, 2026-12-07) ----------
+const BUILTIN = {
+  "83831880022121400692": {
+    code:"83831880022121400692",
+    queryAt:"2026-12-07 08:36:50",
+    basic:{码级别:"1",药品通用名:"珍黄胶囊",生产厂商:"浙江天一堂药业有限公司",剂型:"胶囊剂",制剂规格:"每粒装0.2g",药品本位码:"86904721000618",包装规格:"盒36粒",批准文号:"国药准字Z33020953",是否混批:"否",药品注册分类:"中药",特殊药品属性:"否",是否集采:"否"},
+    prod:{产品批号:"2606003",生产日期:"2026-06-01",有效期至:"2029-05-31",最小包装数量:"1"},
+    flow:[
+      {单据类型:"采购入库",入出库时间:"2026-11-27 12:46:56",入出库单据号:"C002-KPD10468592",发货方:"浙江天一堂药业有限公司",收货方:"浙江英特药业有限责任公司",委托单位:"",配送单位:"",文件名:"C002-KPD10468592.xml"},
+      {单据类型:"销售出库",入出库时间:"2026-12-04 00:00:00",入出库单据号:"C002-39584361",发货方:"浙江英特药业有限责任公司",收货方:"浙江英特怡年药房连锁有限公司杭州竹竿巷店",委托单位:"浙江英特怡年药房连锁有限公司",配送单位:"",文件名:"C002-39584361.xml"}
+    ],
+    status:{追溯码状态:"已售出",是否在本企业:"否"},
+    src:"码上放心平台实时查询(500007508 浙江英特药业有限责任公司 · 数字证书登录)"
+  },
+  "83831880022121553024": {
+    code:"83831880022121553024",
+    queryAt:"2026-12-07 08:37:35",
+    basic:{码级别:"1",药品通用名:"珍黄胶囊",生产厂商:"浙江天一堂药业有限公司",剂型:"胶囊剂",制剂规格:"每粒装0.2g",药品本位码:"86904721000618",包装规格:"盒36粒",批准文号:"国药准字Z33020953",是否混批:"否",药品注册分类:"中药",特殊药品属性:"否",是否集采:"否"},
+    prod:{产品批号:"2606003",生产日期:"2026-06-01",有效期至:"2029-05-31",最小包装数量:"1"},
+    flow:[
+      {单据类型:"采购入库",入出库时间:"2026-11-27 12:46:56",入出库单据号:"C002-KPD10468592",发货方:"浙江天一堂药业有限公司",收货方:"浙江英特药业有限责任公司",委托单位:"",配送单位:"",文件名:"C002-KPD10468592.xml"},
+      {单据类型:"销售出库",入出库时间:"2026-12-04 00:00:00",入出库单据号:"C002-39584361",发货方:"浙江英特药业有限责任公司",收货方:"浙江英特怡年药房连锁有限公司杭州竹竿巷店",委托单位:"浙江英特怡年药房连锁有限公司",配送单位:"",文件名:"C002-39584361.xml"}
+    ],
+    status:{追溯码状态:"已售出",是否在本企业:"否"},
+    src:"码上放心平台实时查询(500007508 浙江英特药业有限责任公司 · 数字证书登录)"
+  }
+};
+
+// 助手实时查询回写通道:在平台查到数据后,调用 ingestLive(record) 即可写入本机缓存(与已有记录合并)
+window.ingestLive = rec => {
+  if(!rec || !rec.code || !/^\d{20}$/.test(rec.code)) return {ok:false, msg:"追溯码需为20位数字"};
+  const db = loadLocal();
+  db[rec.code] = Object.assign({src:"平台实时查询"}, BUILTIN[rec.code] || {}, db[rec.code] || {}, {queryAt:new Date().toLocaleString("zh-CN",{hour12:false})}, rec);
+  saveLocal(db); renderChips();
+  if(current && current.code === rec.code){ current = db[rec.code]; renderResult(current); }
+  return {ok:true, code:rec.code};
+};
+
+const LS_KEY = "msfx_code_records_v1";
+const loadLocal = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch(e){ return {}; } };
+const saveLocal = db => localStorage.setItem(LS_KEY, JSON.stringify(db));
+const allRecords = () => Object.assign({}, BUILTIN, loadLocal());
+let current = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function renderChips(){
+  const codes = Object.keys(allRecords());
+  $("chips").innerHTML = codes.map(c => `<span class="chip" data-c="${c}">${c}</span>`).join("") || '<span class="hint" style="margin:0">暂无数据</span>';
+}
+
+function query(){
+  const code = $("code").value.trim();
+  $("notFound").style.display = "none";
+  if(!code){ $("resultCard").style.display="none"; return; }
+  const rec = allRecords()[code];
+  if(!rec){ current=null; $("resultCard").style.display="none"; $("notFound").style.display="block"; return; }
+  current = rec;
+  renderResult(rec);
+  $("resultCard").style.display = "block";
+  $("resultCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function renderResult(rec){
+  $("rCode").textContent = rec.code;
+  $("rMeta").textContent = "查询时间:"+(rec.queryAt||"—")+" · 数据来源:"+esc(rec.src||"码上放心平台实时查询");
+  $("rBasic").innerHTML = Object.entries(rec.basic).map(([k,v]) =>
+    `<div class="fld"><span class="k">${esc(k)}：</span><span class="v">${esc(v)||"—"}</span></div>`).join("");
+  const p = rec.prod;
+  $("rProd").innerHTML = `<tr><td>${esc(p.产品批号)||"—"}</td><td>${esc(p.生产日期)||"—"}</td><td>${esc(p.有效期至)||"—"}</td><td>${esc(p.最小包装数量)||"—"}</td></tr>`;
+  $("rFlow").innerHTML = (rec.flow||[]).map(r => `<tr><td>${esc(r.单据类型)}</td><td>${esc(r.入出库时间)}</td><td>${esc(r.入出库单据号)}</td><td>${esc(r.发货方)}</td><td>${esc(r.收货方)}</td><td>${esc(r.委托单位)||"—"}</td><td>${esc(r.配送单位)||"—"}</td><td>${esc(r.文件名)}</td></tr>`).join("") || '<tr><td colspan="8">暂无数据</td></tr>';
+  $("rStatus").innerHTML =
+    `<div class="fld"><span class="k">追溯码状态：</span><span class="v"><span class="badge ${/已核注|正常|已售出|已销售/.test(rec.status.追溯码状态||"")?"ok":""}">${esc(rec.status.追溯码状态)||"—"}</span></span></div>
+     <div class="fld"><span class="k">是否在本企业：</span><span class="v"><span class="badge ${rec.status.是否在本企业==="是"?"ok":"no"}">${esc(rec.status.是否在本企业)||"—"}</span></span></div>`;
+}
+
+// ---------- 生成规范截图(canvas) ----------
+const COLS = [
+  {k:"单据类型",w:96},{k:"入出库时间",w:150},{k:"入出库单据号",w:172},{k:"发货方",w:186},
+  {k:"收货方",w:212},{k:"委托单位",w:176},{k:"配送单位",w:104},{k:"入出库单据文件名",w:178}
+];
+function drawShot(rec, ts){
+  const DPR = 2, PAD = 30, GAP = 16, CW = COLS.reduce((a,c)=>a+c.w,0), W = Math.max(1240, CW + PAD*2);
+  const c = document.createElement("canvas");
+  const f = (sz=13,w=400)=>`${w} ${sz}px "Microsoft YaHei","PingFang SC",Arial,sans-serif`;
+  const meas = document.createElement("canvas").getContext("2d");
+  const wrap = (txt,font,maxW)=>{meas.font=font;txt=String(txt??"");const words=txt.split("");const lines=[];let ln="";for(const ch of words){const t=ln+ch;if(meas.measureText(t).width>maxW&&ln){lines.push(ln);ln=ch;}else ln=t;}lines.push(ln);return lines;};
+  // 计算流向表高度
+  const flowRows = (rec.flow||[]).map(r=>({r,lines:COLS.map(col=>wrap(r[col.k],f(),col.w-18))}));
+  const flowHead = 1;
+  const rowH = rs => Math.max(2, ...rs.map(a=>a.length))*20 + 16;
+  let flowTableH = flowHead*34 + flowRows.reduce((a,r)=>a+rowH(r.lines),0);
+  // 基本信息两列
+  const bKeys = Object.entries(rec.basic);
+  const bLines = []; // 计算高度: 单列,每行 30px
+  const basicH = bKeys.length*30 + 8;
+  const prodH = 36 + 34;
+  let H = PAD + 46 + GAP;                    // 标题
+  H += 44 + GAP;                             // 查询码行
+  H += 26 + basicH + GAP;                    // 基本信息
+  H += 26 + prodH + GAP;                     // 生产信息
+  H += 26 + flowTableH + GAP;                // 流向
+  H += 26 + 34 + GAP;                        // 状态
+  H += 20 + PAD;                             // 页脚
+  c.width = W*DPR; c.height = H*DPR; c.style.width=W+"px";
+  const ctx = c.getContext("2d");
+  ctx.scale(DPR, DPR);
+  // ---- 绘制 ----
+  let y = PAD;
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,W,H);
+  // 标题栏
+  ctx.fillStyle="#0f5bb5"; ctx.fillRect(0,0,W,46);
+  ctx.fillStyle="#fff"; ctx.font=f(17,700); ctx.fillText("码上放心 · 追溯码查询结果",PAD,29);
+  ctx.font=f(12,400); ctx.textAlign="right"; ctx.fillText("查询时间:"+ts, W-PAD, 29); ctx.textAlign="left";
+  y = 46 + GAP;
+  // 查询码行
+  ctx.fillStyle="#f2f8ff"; ctx.fillRect(PAD,y,CW,44);
+  ctx.strokeStyle="#bcd6f5"; ctx.strokeRect(PAD,y,CW,44);
+  ctx.fillStyle="#0f5bb5"; ctx.font=f(15,700);
+  ctx.fillText("查询码："+rec.code, PAD+14, y+28);
+  ctx.fillStyle="#6b7280"; ctx.font=f(12,400); ctx.textAlign="right";
+  ctx.fillText("来源：出入库单管理 · 追溯码查询", W-PAD-14, y+28); ctx.textAlign="left";
+  y += 44 + GAP;
+  // section 标题
+  const sec = (t)=>{ctx.fillStyle="#1a6fd4";ctx.fillRect(PAD,y+3,4,18);ctx.fillStyle="#111827";ctx.font=f(14,700);ctx.fillText(t,PAD+12,y+18);y+=26;};
+  // 基本信息
+  sec("药品基本信息");
+  ctx.font=f(13);
+  bKeys.forEach(([k,v],i)=>{
+    const ly = y+i*30+14;
+    ctx.fillStyle="#6b7280"; ctx.fillText(k+"：",PAD,ly);
+    ctx.fillStyle="#111827"; ctx.font=f(13,600); ctx.fillText(String(v||"—"),PAD+120,ly);
+    ctx.font=f(13); ctx.strokeStyle="#eef1f5";ctx.beginPath();ctx.moveTo(PAD,y+i*30+22);ctx.lineTo(W-PAD,y+i*30+22);ctx.stroke();
+  });
+  y += bKeys.length*30 + 8 + GAP;
+  // 生产信息
+  sec("药品生产信息");
+  const pc=[{k:"产品批号",w:180},{k:"生产日期",w:220},{k:"有效期至",w:220},{k:"最小包装数量",w:180}];
+  ctx.fillStyle="#f1f5fb"; ctx.fillRect(PAD,y,CW,34); ctx.strokeStyle="#e5e7eb"; ctx.strokeRect(PAD,y,CW,34);
+  {let x=PAD;ctx.font=f(13,700);ctx.fillStyle="#334155";for(const col of pc){ctx.fillText(col.k,x+9,y+22);x+=col.w;}}
+  y+=34; ctx.font=f(13); {let x=PAD; ctx.fillStyle="#111827";
+    const vals=[rec.prod.产品批号,rec.prod.生产日期,rec.prod.有效期至,rec.prod.最小包装数量];
+    for(let i=0;i<pc.length;i++){ctx.fillText(String(vals[i]||"—"),x+9,y+22);x+=pc[i].w;}}
+  ctx.strokeStyle="#e5e7eb"; ctx.strokeRect(PAD,y-34,CW,34);
+  y += 36 + GAP;
+  // 流向表
+  sec("追溯码流向信息");
+  {const x0=PAD;ctx.fillStyle="#f1f5fb";ctx.fillRect(x0,y,CW,34);
+   let x=x0;ctx.font=f(12.5,700);ctx.fillStyle="#334155";
+   for(const col of COLS){ctx.fillText(col.k,x+9,y+22);x+=col.w;}
+   ctx.strokeStyle="#e5e7eb";ctx.strokeRect(x0,y,CW,34);
+   let xg=x0;for(let i=0;i<COLS.length-1;i++){xg+=COLS[i].w;ctx.beginPath();ctx.moveTo(xg,y);ctx.lineTo(xg,y+34);}ctx.stroke();}
+  y+=34;
+  flowRows.forEach((fr,ri)=>{
+    const rh=rowH(fr.lines);
+    ctx.strokeStyle="#e5e7eb"; ctx.strokeRect(PAD,y,CW,rh);
+    let x=PAD; ctx.font=f(12.5,700);
+    for(let ci=0;ci<COLS.length;ci++){
+      ctx.strokeStyle="#e5e7eb"; ctx.beginPath(); ctx.moveTo(x,y+34+ri*0); ctx.moveTo(x,y); ctx.lineTo(x,y+rh); ctx.stroke();
+      ctx.fillStyle="#111827"; ctx.font=f(12.5,400);
+      fr.lines[ci].forEach((ln,li)=>ctx.fillText(ln,x+9,y+22+li*20));
+      x+=COLS[ci].w;
+    }
+    y+=rh;
+  });
+  y += GAP;
+  // 状态
+  sec("追溯码状态");
+  ctx.font=f(13);
+  ctx.fillStyle="#6b7280"; ctx.fillText("追溯码状态：",PAD,y+16);
+  ctx.fillStyle="#111827"; ctx.font=f(13,700); ctx.fillText(String(rec.status.追溯码状态||"—"),PAD+96,y+16);
+  ctx.fillStyle="#6b7280"; ctx.font=f(13); ctx.fillText("追溯码是否在本企业：",PAD+300,y+16);
+  ctx.fillStyle="#111827"; ctx.font=f(13,700); ctx.fillText(String(rec.status.是否在本企业||"—"),PAD+452,y+16);
+  y += 34 + GAP;
+  // 页脚
+  ctx.fillStyle="#9ca3af"; ctx.font=f(11.5,400);
+  ctx.fillText("数据来源：码上放心·追溯服务平台（500007508 浙江英特药业有限责任公司） · 截图满足留存规范：查询码行 + 完整流向表同框",PAD,y+10);
+  return c;
+}
+
+function now(){const d=new Date(),p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
+
+function exportShot(){
+  if(!current){alert("请先查询到数据");return;}
+  const ts = now();
+  const c = drawShot(current, ts);
+  c.toBlob(b=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(b);
+    a.download=`追溯码查询结果_${current.code}.png`;
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  },"image/png");
+}
+
+// ---------- 录入 ----------
+function flowRowHtml(v={}){
+  const f=["单据类型","入出库时间","入出库单据号","发货方","收货方","委托单位","配送单位","文件名"];
+  return `<div class="flow-row">${f.map(k=>`<input data-fk="${k}" value="${esc(v[k]||"")}" placeholder="${k}">`).join("")}</div>`;
+}
+function readForm(){
+  const g=id=>$(id).value.trim();
+  const flow=[...document.querySelectorAll("#flowRows .flow-row")].map(row=>{
+    const o={}; row.querySelectorAll("input").forEach(i=>o[i.dataset.fk]=i.value.trim()); return o;
+  }).filter(r=>Object.values(r).some(v=>v));
+  const basic={码级别:g("fLevel"),药品通用名:g("fName"),生产厂商:g("fMaker"),剂型:g("fDosage"),制剂规格:g("fSpec"),药品本位码:g("fStd"),包装规格:g("fPack"),批准文号:g("fLic"),是否混批:g("fMix"),药品注册分类:g("fReg"),特殊药品属性:g("fCtrl"),是否集采:g("fVbp")};
+  const prod={产品批号:g("fBatch"),生产日期:g("fMfg"),有效期至:g("fExp"),最小包装数量:g("fQty")};
+  const status={追溯码状态:g("fState"),是否在本企业:g("fLocal")};
+  return {code:g("fCode"),basic,prod,flow,status,src:"本机录入("+now()+")"};
+}
+function saveEntry(){
+  const rec=readForm();
+  if(!rec.code){alert("请填写追溯码");return;}
+  if(!/^\d{10,32}$/.test(rec.code)){alert("追溯码为数字");return;}
+  const db=loadLocal(); db[rec.code]=rec; saveLocal(db);
+  renderChips(); renderManaged();
+  $("code").value=rec.code; query();
+  alert("已保存,可直接查询并生成截图");
+}
+function renderManaged(){
+  const db=loadLocal(), keys=Object.keys(db);
+  $("managedList").innerHTML = keys.length ? keys.map(k=>
+    `<div style="border-bottom:1px dashed #e5e7eb;padding:8px 0;display:flex;gap:12px;align-items:center;justify-content:space-between">
+       <span><b>${k}</b> · ${esc(db[k].basic.药品通用名||"")} · ${esc(db[k].src||"")}</span>
+       <span><button class="btn ghost" data-load="${k}">载入编辑</button> <button class="btn red" data-del="${k}">删除</button></span>
+     </div>`).join("") : '<div>本机暂无录入数据(内置留档不在此列)。</div>';
+}
+function fillForm(rec){
+  if(!rec) rec = current; if(!rec){alert("无数据");return;}
+  $("fCode").value=rec.code;
+  const b=rec.basic||{},p=rec.prod||{},s=rec.status||{};
+  $("fLevel").value=b.码级别||""; $("fName").value=b.药品通用名||""; $("fMaker").value=b.生产厂商||""; $("fDosage").value=b.剂型||"";
+  $("fSpec").value=b.制剂规格||""; $("fStd").value=b.药品本位码||""; $("fPack").value=b.包装规格||""; $("fLic").value=b.批准文号||"";
+  $("fMix").value=b.是否混批||""; $("fReg").value=b.药品注册分类||""; $("fCtrl").value=b.特殊药品属性||""; $("fVbp").value=b.是否集采||"";
+  $("fBatch").value=p.产品批号||""; $("fMfg").value=p.生产日期||""; $("fExp").value=p.有效期至||""; $("fQty").value=p.最小包装数量||"";
+  $("fState").value=s.追溯码状态||""; $("fLocal").value=s.是否在本企业||"";
+  $("flowRows").innerHTML = (rec.flow||[]).map(flowRowHtml).join("") || flowRowHtml();
+}
+
+// ---------- 事件 ----------
+$("btnQuery").onclick=query;
+$("code").addEventListener("keydown",e=>{if(e.key==="Enter")query();});
+$("btnClear").onclick=()=>{$("code").value="";$("resultCard").style.display="none";$("notFound").style.display="none";};
+$("chips").addEventListener("click",e=>{const c=e.target.dataset.c;if(c){$("code").value=c;query();}});
+$("btnShot").onclick=exportShot;
+$("btnAddFlow").onclick=()=>{$("flowRows").insertAdjacentHTML("beforeend",flowRowHtml());};
+$("btnSave").onclick=saveEntry;
+$("btnFillDemo").onclick=()=>fillForm();
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.remove("on"));t.classList.add("on");
+  const on=t.dataset.tab==="entry";
+  $("tabEntry").style.display=on?"":"none"; $("tabManaged").style.display=on?"none":"";
+  if(!on) renderManaged();
+});
+$("managedList").addEventListener("click",e=>{
+  const load=e.target.dataset.load, del=e.target.dataset.del;
+  if(load){ fillForm(loadLocal()[load]); document.querySelector('.tab[data-tab="entry"]').click(); }
+  if(del){ if(confirm("删除该码的本机录入数据?")){const db=loadLocal();delete db[del];saveLocal(db);renderChips();renderManaged();} }
+});
+
+renderChips();
+$("flowRows").innerHTML = flowRowHtml();
+</script>
+</body>
+</html>
