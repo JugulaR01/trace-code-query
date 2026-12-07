@@ -160,7 +160,7 @@ function renderResult(rec){
   $("rMeta").textContent = "查询时间:"+(rec.queryAt||"—")+" · 数据来源:"+esc(rec.src||"码上放心平台实时查询");
   $("rBasic").innerHTML = Object.entries(rec.basic).map(([k,v]) =>
     `<div class="fld"><span class="k">${esc(k)}：</span><span class="v">${esc(v)||"—"}</span></div>`).join("");
-  const p = rec.prod;
+  const p = Array.isArray(rec.prod) ? (rec.prod[0]||{}) : (rec.prod||{});
   $("rProd").innerHTML = `<tr><td>${esc(p.产品批号)||"—"}</td><td>${esc(p.生产日期)||"—"}</td><td>${esc(p.有效期至)||"—"}</td><td>${esc(p.最小包装数量)||"—"}</td></tr>`;
   $("rFlow").innerHTML = (rec.flow||[]).map(r => `<tr><td>${esc(r.单据类型)}</td><td>${esc(r.入出库时间)}</td><td>${esc(r.入出库单据号)}</td><td>${esc(r.发货方)}</td><td>${esc(r.收货方)}</td><td>${esc(r.委托单位)||"—"}</td><td>${esc(r.配送单位)||"—"}</td><td>${esc(r.文件名)}</td></tr>`).join("") || '<tr><td colspan="8">暂无数据</td></tr>';
   $("rStatus").innerHTML =
@@ -233,7 +233,8 @@ function drawShot(rec, ts){
   ctx.fillStyle="#f1f5fb"; ctx.fillRect(PAD,y,CW,34); ctx.strokeStyle="#e5e7eb"; ctx.strokeRect(PAD,y,CW,34);
   {let x=PAD;ctx.font=f(13,700);ctx.fillStyle="#334155";for(const col of pc){ctx.fillText(col.k,x+9,y+22);x+=col.w;}}
   y+=34; ctx.font=f(13); {let x=PAD; ctx.fillStyle="#111827";
-    const vals=[rec.prod.产品批号,rec.prod.生产日期,rec.prod.有效期至,rec.prod.最小包装数量];
+    const _p = Array.isArray(rec.prod) ? (rec.prod[0]||{}) : (rec.prod||{});
+    const vals=[_p.产品批号,_p.生产日期,_p.有效期至,_p.最小包装数量];
     for(let i=0;i<pc.length;i++){ctx.fillText(String(vals[i]||"—"),x+9,y+22);x+=pc[i].w;}}
   ctx.strokeStyle="#e5e7eb"; ctx.strokeRect(PAD,y-34,CW,34);
   y += 36 + GAP;
