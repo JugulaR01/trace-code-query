@@ -98,10 +98,9 @@
           <div class="step" id="st3"><div class="step-dot">3</div><div class="step-name">主机查询中</div><div class="step-note" id="st3n">助手登录平台查询</div></div>
           <div class="step" id="st4"><div class="step-dot">4</div><div class="step-name">反馈结果</div><div class="step-note" id="st4n">自动回写展示</div></div>
         </div>
-        <div class="step-eta" id="stepEta">空闲 · 等待提交查询</div>
       </div>
     </div>
-    <div class="hint" style="margin-top:6px">⏱ 预估查询时间:约 1–2 分钟(助手每 1 分钟自动处理队列,页面每 1 秒拉取回写结果,查到后自动展示)</div>
+    <div class="hint" style="margin-top:6px">⏱ 预估查询时间:约 1–2 分钟</div>
     <div class="hint">
       说明:平台查询接口需登录态与签名,独立网页无法直接跨域实时调用。本工具每次均为助手登录码上放心平台的实时查询结果,不做本地缓存;提交后页面自动接收并展示,可一键生成规范留存截图。
     </div>
@@ -327,7 +326,6 @@ function resetSteps(){
     $("st" + i + "n").textContent = ["校验追溯码格式", "提交查询请求", "助手登录平台查询", "自动回写展示"][i - 1];
     setStep(i, null);
   }
-  $("stepEta").textContent = stepsActive ? "预计 1–2 分钟" : "空闲 · 等待提交查询";
 }
 
 async function ghApi(path, opts){
@@ -431,7 +429,6 @@ async function pollWatch(){
         ingestLive(found);
         delete watch[code]; saveWatch(watch);
         setStep(4, "done", "结果已展示");
-        $("stepEta").textContent = "已完成";
         setTimeout(hideSteps, 8000);
         setReqStatus("追溯码 "+code+" 的实时查询结果已回写并展示", true);
         if(!current || current.code === code){ $("code").value = code; query(); }
