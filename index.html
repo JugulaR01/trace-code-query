@@ -55,7 +55,7 @@
   .muted-note{background:#fff8e6;border:1px solid #f3d9a4;color:#7a5b00;font-size:12.5px;border-radius:8px;padding:10px 12px;line-height:1.7}
   footer{text-align:center;color:var(--muted);font-size:12px;margin:26px 0}
   /* ---------- 查询进度条 ---------- */
-  .steps-wrap{display:none;align-items:center;background:#f8fafd;border:1px solid #e3eaf5;border-radius:10px;padding:18px 22px;margin-top:12px}
+  .steps-wrap{display:flex;align-items:center;background:#f8fafd;border:1px solid #e3eaf5;border-radius:10px;padding:18px 22px;margin-top:12px}
   .steps{display:flex;align-items:flex-start;flex:1 1 420px;min-width:0}
   .step{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;flex:1;min-width:72px}
   .step:not(:first-child)::before{content:"";position:absolute;top:12px;right:50%;width:100%;height:2px;background:#d7dfea;z-index:0}
@@ -98,7 +98,7 @@
           <div class="step" id="st3"><div class="step-dot">3</div><div class="step-name">主机查询中</div><div class="step-note" id="st3n">助手登录平台查询</div></div>
           <div class="step" id="st4"><div class="step-dot">4</div><div class="step-name">反馈结果</div><div class="step-note" id="st4n">自动回写展示</div></div>
         </div>
-        <div class="step-eta" id="stepEta"></div>
+        <div class="step-eta" id="stepEta">空闲 · 等待提交查询</div>
       </div>
     </div>
     <div class="hint" style="margin-top:6px">⏱ 预估查询时间:约 1–2 分钟(助手每 1 分钟自动处理队列,页面每 1 秒拉取回写结果,查到后自动展示)</div>
@@ -289,7 +289,7 @@ function exportShot(){
 
 // ---------- 事件 ----------
 $("code").addEventListener("keydown",e=>{if(e.key==="Enter")requestLiveQuery();});
-$("btnClear").onclick=()=>{$("code").value="";$("resultCard").style.display="none";hideSteps();resetSteps();setReqStatus("");};
+$("btnClear").onclick=()=>{$("code").value="";$("resultCard").style.display="none";resetSteps();setReqStatus("");};
 $("btnShot").onclick=exportShot;
 const GH_REPO = "JugulaR01/trace-code-query";
 const GH_TK = ["github_pat_11CX", "G3RPQ0K6lUq2Qj", "PTmL_QZ5QGnjOY", "DDp8pcV5UPNo8Rk", "O2XIzzu812IVgob", "SKNyNI6XX5DNiv", "e8I0C2"];
@@ -310,8 +310,8 @@ function setReqStatus(msg, ok){
 
 // ---------- 查询进度条 ----------
 let stepsActive = false;
-function showSteps(){ $("stepsWrap").style.display = "flex"; stepsActive = true; }
-function hideSteps(){ $("stepsWrap").style.display = "none"; stepsActive = false; }
+function showSteps(){ stepsActive = true; }
+function hideSteps(){ stepsActive = false; resetSteps(); }
 function setStep(n, state, note){
   const el = $("st" + n);
   el.classList.remove("active", "done", "err", "lit");
@@ -326,7 +326,7 @@ function resetSteps(){
     $("st" + i + "n").textContent = ["校验追溯码格式", "提交查询请求", "助手登录平台查询", "自动回写展示"][i - 1];
     setStep(i, null);
   }
-  $("stepEta").textContent = "预计 1–2 分钟";
+  $("stepEta").textContent = stepsActive ? "预计 1–2 分钟" : "空闲 · 等待提交查询";
 }
 
 async function ghApi(path, opts){
@@ -415,7 +415,7 @@ async function pollWatch(){
         delete watch[code]; saveWatch(watch);
         setStep(4, "done", "结果已展示");
         $("stepEta").textContent = "已完成";
-        setTimeout(hideSteps, 5000);
+        setTimeout(hideSteps, 8000);
         setReqStatus("追溯码 "+code+" 的实时查询结果已回写并展示", true);
         if(!current || current.code === code){ $("code").value = code; query(); }
       } else {
