@@ -666,20 +666,20 @@ function exportBatchCsv(){
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
-// 图片识别：zxing 组件按需加载（支持 DataMatrix/QR），本地解析不出网传图片
-let zxingReady = null;
-function ensureZxing(){
-  if(!zxingReady){
-    zxingReady = new Promise((resolve, reject) => {
-      if(window.ZXing) return resolve();
+// 图片识别：tesseract OCR 按需加载，读取图中"药品标识码 / 序列号"等文字并拼出 20 位追溯码
+let tessReady = null;
+function ensureTesseract(){
+  if(!tessReady){
+    tessReady = new Promise((resolve, reject) => {
+      if(window.Tesseract) return resolve();
       const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/@zxing/library@0.21.0/umd/index.min.js";
-      s.onload = () => window.ZXing ? resolve() : reject(new Error("识别组件异常"));
-      s.onerror = () => { zxingReady = null; s.remove(); reject(new Error("识别组件加载失败（需联网）")); };
+      s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+      s.onload = () => window.Tesseract ? resolve() : reject(new Error("OCR 组件异常"));
+      s.onerror = () => { tessReady = null; s.remove(); reject(new Error("OCR 组件加载失败（需联网）")); };
       document.head.appendChild(s);
     });
   }
-  return zxingReady;
+  return tessReady;
 }
 function loadImg(file){
   return new Promise((resolve, reject) => {
@@ -689,37 +689,55 @@ function loadImg(file){
     img.src = url;
   });
 }
-function decodeRegion(reader, img, x, y, w, h){
+function prepOcrImage(img){
+  const W = img.naturalWidth, H = img.naturalHeight;
+  let k = 1;
+  if(W < 700) k = Math.min(3, 900 / Math.max(1, W));
+  else if(W > 1600) k = 1600 / W;
+  if(k === 1) return img;
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(w)); canvas.height = Math.max(1, Math.round(h));
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(img, x, y, w, h, 0, 0, canvas.width, canvas.height);
-  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-  const src = new ZXing.RGBLuminanceSource(canvas.width, canvas.height, new Uint8ClampedArray(data));
-  return reader.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(src))).text;
+  canvas.width = Math.round(W * k); canvas.height = Math.round(H * k);
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+function codesFromOcrText(text){
+  const out = [];
+  const raw = String(text || "");
+  let joined = raw.replace(/[ \t]+/g, " ");
+  while(/\d\s+\d/.test(joined)) joined = joined.replace(/(\d)\s+(\d)/g, "$1$2");
+  const pair = /标识码[^\d]{0,8}(\d{5,15})[\s\S]{0,40}?序[号码]?[^\d]{0,8}(\d{5,15})/g;
+  const pair2 = /标识码[^\d]{0,8}(\d{6,10})[\s\S]{0,25}?(\d{10,14})/g;
+  let m;
+  [raw, joined].forEach(t => {
+    pair.lastIndex = 0; pair2.lastIndex = 0;
+    while((m = pair.exec(t))){ const code = m[1] + m[2]; if(/^\d{20}$/.test(code)) out.push(code); }
+    while((m = pair2.exec(t))){ const code = m[1] + m[2]; if(/^\d{20}$/.test(code)) out.push(code); }
+    extractCodes(t).forEach(c => out.push(c));
+  });
+  return Array.from(new Set(out));
 }
 async function decodeImages(files){
-  setBatchMsg("加载识别组件…");
-  try { await ensureZxing(); } catch(e){ setBatchMsg(e.message + "，图片识别暂不可用，请改用文本或文件方式"); return; }
-  const hints = new Map([[ZXing.DecodeHintType.TRY_HARDER, true], [ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.DATA_MATRIX, ZXing.BarcodeFormat.QR_CODE, ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.CODE_39, ZXing.BarcodeFormat.CODE_93, ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8, ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.UPC_E, ZXing.BarcodeFormat.ITF, ZXing.BarcodeFormat.PDF_417]]]);
-  const reader = new ZXing.MultiFormatReader(true, hints);
+  setBatchMsg("加载 OCR 识别组件（首次约 3-10 秒，需联网）…");
+  try { await ensureTesseract(); } catch(e){ setBatchMsg(e.message + "，图片识别暂不可用，请改用文本或文件方式"); return; }
+  setBatchMsg("初始化 OCR（首次需下载中文识别模型）…");
+  let worker;
+  try { worker = await Tesseract.createWorker("chi_sim+eng", 1, { langPath: "https://cdn.jsdelivr.net/gh/naptha/tessdata/4.0.0" }); }
+  catch(e){ setBatchMsg("OCR 初始化失败：" + (e && e.message ? e.message : e) + "，请改用文本或文件方式"); return; }
   const codes = []; unmatchedImgs = []; let recognized = 0;
   for(const f of files){
-    setBatchMsg("识别图片 " + f.name + " …");
+    setBatchMsg("OCR 识别图片 " + f.name + "（每张约 5-15 秒，请稍候）…");
     try {
       const img = await loadImg(f);
-      const W = img.naturalWidth, H = img.naturalHeight;
-      const regions = [[0, 0, W, H]];
-      if(W > 240 && H > 240) regions.push([0, 0, W/2, H/2], [W/2, 0, W/2, H/2], [0, H/2, W/2, H/2], [W/2, H/2, W/2, H/2]);
-      let hit = false;
-      for(const [x, y, w, h] of regions){
-        try { const hits = extractCodes(decodeRegion(reader, img, x, y, w, h)); if(hits.length){ codes.push(...hits); hit = true; } } catch(e){}
-      }
-      if(hit) recognized++; else unmatchedImgs.push(f.name);
+      const { data } = await worker.recognize(prepOcrImage(img));
+      const found = codesFromOcrText(data.text || "");
+      if(found.length){ codes.push(...found); recognized++; } else unmatchedImgs.push(f.name);
     } catch(e){ unmatchedImgs.push(f.name); }
   }
+  try { await worker.terminate(); } catch(e){}
   const added = addCodes(codes);
-  setBatchMsg("图片 " + files.length + " 张：识别成功 " + recognized + " 张，新增追溯码 " + added + " 个" + (unmatchedImgs.length ? "；未识别 " + unmatchedImgs.length + " 张（建议单张单码、光线清晰）" : ""));
+  setBatchMsg("图片 " + files.length + " 张：识别成功 " + recognized + " 张，新增追溯码 " + added + " 个" + (unmatchedImgs.length ? "；未识别 " + unmatchedImgs.length + " 张（建议单张单码、光线清晰、文字端正）" : ""));
 }
 let xlsxReady = null;
 function ensureXlsx(){
